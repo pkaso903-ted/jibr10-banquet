@@ -317,10 +317,11 @@ const CK={none:['',''],prep:['🔪','손질·담기'],heat:['♨️','데우기(
 const UNITS={a01:['캔',24,'beer'],a02:['캔',24,'beer'],a03:['캔',20,'beer'],a04:['캔',24,'beer'],a05:['병',20,'soju'],a06:['병',20,'soju'],a07:['병',20,'soju'],b10:['캔',24,'nab']};
 const byId={};DB.forEach(x=>byId[x.id]=x);
 const HONG={
-  v1:{n:'국내산 삼겹 도매 16kg (추천)',parts:[['r01',16],['x04',5],['x05',3],['x08',1],['x09',2]],extra:20000},
-  v2:{n:'캐나다산 삼겹 도매 16kg (절감)',parts:[['r02',16],['x04',5],['x05',3],['x08',1],['x09',2]],extra:20000},
+  v1:{n:'국내산 삼겹 도매 12.5kg',parts:[['r01',12.5],['x04',6],['x06',5],['x05',1],['x08',1],['x09',2]],extra:20000},
+  v2:{n:'캐나다산 삼겹 도매 12.5kg (절감)',parts:[['r02',12.5],['x04',6],['x06',5],['x05',1],['x08',1],['x09',2]],extra:20000},
   v3:{n:'노션 원안 (국내산 로스 20kg+새송이·쌈장)',parts:[['r03',20],['x04',5],['x05',3],['x06',6],['x07',2],['x08',1]],extra:0}};
 const HONG_SRV=95;
+const HONG_GRID=3;// [추정] 홍소육 접시 새송이 그리들 구이 몫
 /* ---------- 배치도 자리 ---------- */
 const Z={island:{n:'아일랜드 식탁',hint:'콜드'},main:{n:'메인 배식대',hint:'따뜻한 요리'},high:{n:'카페테리아 앞 테이블',hint:'디저트·과일'},tray:{n:'준비물·예비',hint:''}};
 const SLOTS=[];
@@ -498,7 +499,7 @@ let tt;function toast(t,undo){$('toastT').textContent=t;$('toast').classList.add
 function placed(){return Object.entries(S.slots).filter(([k,v])=>v&&item(v.id)).map(([k,v])=>{const x=item(v.id);const qty=v.auto?autoQty(x):v.qty;return {slot:k,x,qty,cost:priceOf(x)*qty}})}
 function calc(){
   const P=placed();const hongP=renderHong();
-  const cats={main:hongP,cold:0,hot:0,sweet:0,drink:0,side:0};let sup=0;const chs={};let por=0,dpor=0,beer=0,soju=0;let fire=0,grid=0,prep=0;const warns=[];const block=[],same=[],co=[],on=[],frz=[];let rice=false;
+  const cats={main:hongP,cold:0,hot:0,sweet:0,drink:0,side:0};let sup=0;const chs={};let por=0,dpor=0,beer=0,soju=0;let fire=0,grid=HONG_GRID,prep=0;const warns=[];const block=[],same=[],co=[],on=[],frz=[];let rice=false;
   const addCh=(c,v)=>chs[c]=(chs[c]||0)+v;
   addCh('S1',hongP);
   P.forEach(({x,qty,cost})=>{
@@ -536,10 +537,10 @@ function renderSum(){
   h+='<span>맥주 1인 캔 수</span><b>'+(r.beer/ppl).toFixed(1)+'</b><span>소주 1인 병 수</span><b>'+(r.soju/ppl).toFixed(2)+'</b></div></div>';
   // 주방
   h+='<div class="sec"><h3>주방 부하 (12/11 당일)</h3><div class="kv">';
-  h+='<span>홍소육 재가열</span><b>화구 2구 · 약 1시간</b>';
-  h+='<span>화구 작업 (조리·데우기·찜) <small class="note">권장 10건 이하</small></span><b class="'+(r.fire<=10?'ok':'ng')+'">'+r.fire+'건</b>';
-  h+='<span>그리들 작업 <small class="note">권장 6판 이하</small></span><b class="'+(r.grid<=6?'ok':'ng')+'">'+r.grid+'판</b>';
-  h+='<span>손질·담기 메뉴</span><b>'+r.prep+'개</b></div><p class="note" style="margin-top:4px">[추정] 화구 3구·그리들 1개, 13~18시 작업, 데우기 1건 20~30분·조리 1건 40분, 1건 = 2팩 기준</p></div>';
+  h+='<span>홍소육 당일 조리</span><b>화구 2구 · 오후 약 3~4시간 [추정]</b>';
+  h+='<span>화구 작업 (조리·데우기·찜, 홍소육 제외) <small class="note">권장 6건 이하</small></span><b class="'+(r.fire<=6?'ok':'ng')+'">'+r.fire+'건</b>';
+  h+='<span>그리들 작업 <small class="note">권장 6판 이하 (새송이 포함)</small></span><b class="'+(r.grid<=6?'ok':'ng')+'">'+r.grid+'판 (홍소육 새송이 '+HONG_GRID+'판 포함)</b>';
+  h+='<span>손질·담기 메뉴</span><b>'+r.prep+'개</b></div><p class="note" style="margin-top:4px">[추정] 화구 3구 중 2구는 홍소육이 오후 내내(약 3~4시간) 쓰고, 그리들 1개는 홍소육 새송이 구이 3판을 먼저 잡아요. 13~18시 작업, 데우기 1건 20~30분·조리 1건 40분, 1건 = 2팩 기준</p></div>';
   // 경고
   const W=[];
   if(rem<0)W.push(['r','예산을 '+won(-rem)+' 넘었어요. 1인분 단가가 높은 메뉴(🔍 정렬: 1인분 단가)를 바꿔 보세요.']);
@@ -549,7 +550,8 @@ function renderSum(){
   if(r.co.length)W.push(['y','코스트코 온라인 '+r.co.length+'개는 같은 상품 매장가가 대체로 더 싸요: '+r.co.join(', ')]);
   if(r.on.length)W.push(['y','온라인 주문 '+r.on.length+'개: 12/10까지 회사 도착하도록 주문 (주류는 온라인 판매 불가)']);
   if(r.frz.length)W.push(['y','냉동고 자리 필요: '+r.frz.join(', ')]);
-  if(r.fire>10)W.push(['y','화구 작업이 많아요. 데우기 메뉴 일부를 손질만 하는 콜드 메뉴로 바꾸면 주방이 여유로워요.']);
+  if(r.fire>6)W.push(['y','화구 작업이 많아요. 홍소육이 오후 내내 화구 2구를 쓰므로, 데우기 메뉴를 줄이거나 행사 전 미리 조리해 워머에 두세요.']);
+  if(r.grid>6)W.push(['y','그리들 작업이 많아요. 새송이 구이와 겹쳐요. 그리들 메뉴(전·닭꼬치 등)를 줄이거나 오전에 미리 구워 두세요.']);
   if(pp<9&&r.P.length)W.push(['y','음식 양이 부족할 수 있어요 (1인 '+pp.toFixed(1)+'접시).']);
   if(pp>13)W.push(['y','음식이 많이 남을 수 있어요 (1인 '+pp.toFixed(1)+'접시).']);
   if(!W.length)W.push(['g','눈에 띄는 문제 없음']);
@@ -654,7 +656,7 @@ function drawView(){
   const v=$('vplan');v.innerHTML='';drawPlan(v,true);CV=plan;
   const add=(cls,x,y,w,h,html)=>{const b=el('div',cls,v,html);Object.assign(b.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});return b};
   // 홍소육 스테이션
-  const hp=HONG[S.hong];add('vhong',740,80,440,56,'<span class="vh1">👨‍🍳</span><div><b>대표님 플레이팅 스테이션 · 홍소육</b><small>청경채·구운 대파를 깐 접시에 고기 3조각 → 자리로 서빙</small></div><span class="vh2">🍽️🍖🍽️</span>');
+  const hp=HONG[S.hong];add('vhong',740,80,440,56,'<span class="vh1">👨‍🍳</span><div><b>대표님 플레이팅 스테이션 · 홍소육</b><small>청경채·새송이 구이를 깐 접시에 고기 3조각 → 자리로 서빙</small></div><span class="vh2">🍽️🍖🍽️</span>');
   // 접시
   const stat={};
   SLOTS.forEach(sl=>{const v_=S.slots[sl.id];const x=v_&&item(v_.id);stat[sl.z]=stat[sl.z]||[0,0];stat[sl.z][1]++;
@@ -686,7 +688,7 @@ function snap(){return JSON.parse(JSON.stringify({slots:S.slots,hong:S.hong,peop
 function statsFor(st){
   const ppl=st.people||90,cov=(st.cov||50)/100;const aq=x=>Math.max(1,Math.ceil(ppl*(['drink','alc','supply'].includes(x.cat)?1:cov)/x.srv));
   const H=HONG[st.hong||'v1'];const hongP=H.parts.reduce((a,[id,q])=>a+item(id).price*q,0)+H.extra;
-  const r={cats:{main:hongP,cold:0,hot:0,sweet:0,drink:0,side:0},sup:0,por:0,dpor:0,beer:0,soju:0,fire:0,grid:0,same:0,block:0,menus:0,items:{},hongN:H.n,ppl,budget:st.budget||0};
+  const r={cats:{main:hongP,cold:0,hot:0,sweet:0,drink:0,side:0},sup:0,por:0,dpor:0,beer:0,soju:0,fire:0,grid:HONG_GRID,same:0,block:0,menus:0,items:{},hongN:H.n,ppl,budget:st.budget||0};
   Object.entries(migrateSlots(st.slots)).forEach(([k,v])=>{const x=v&&item(v.id);if(!x)return;const qty=v.auto?aq(x):v.qty;const cost=priceOf(x)*qty;const z=k.split('-')[0];
     if(x.cat==='supply')r.sup+=cost;else{r.cats[x.cat==='fruit'?'sweet':x.cat==='alc'?'drink':x.cat]+=cost;if(z!=='tray')r.menus++}
     if(['cold','hot'].includes(x.cat))r.por+=qty*x.srv;if(['sweet','fruit'].includes(x.cat))r.dpor+=qty*x.srv;
@@ -814,8 +816,8 @@ function openCmp(){
   h+=row('1인 음식 접시 (권장 9~12)',r=>r.por/r.ppl,{fmt:v=>'<span class="'+(v>=9&&v<=13?'ok':'ng')+'">'+v.toFixed(1)+'</span>'});
   h+=row('1인 디저트·과일 (권장 2.5~4)',r=>r.dpor/r.ppl,{fmt:v=>'<span class="'+(v>=2.5&&v<=4.5?'ok':'ng')+'">'+v.toFixed(1)+'</span>'});
   h+=row('맥주 1인 캔 / 소주 1인 병',r=>r,{fmt:v=>(v.beer/v.ppl).toFixed(1)+' / '+(v.soju/v.ppl).toFixed(2)});
-  h+=row('화구 작업 (권장 10 이하)',r=>r.fire,{fmt:v=>'<span class="'+(v<=10?'ok':'ng')+'">'+v+'건</span>'});
-  h+=row('그리들 (권장 6 이하)',r=>r.grid,{fmt:v=>'<span class="'+(v<=6?'ok':'ng')+'">'+v+'판</span>'});
+  h+=row('화구 작업 · 홍소육 제외 (권장 6 이하)',r=>r.fire,{fmt:v=>'<span class="'+(v<=6?'ok':'ng')+'">'+v+'건</span>'});
+  h+=row('그리들 · 새송이 '+HONG_GRID+'판 포함 (권장 6 이하)',r=>r.grid,{fmt:v=>'<span class="'+(v<=6?'ok':'ng')+'">'+v+'판</span>'});
   h+=row('12/11 당일 구매 메뉴',r=>r.same,{fmt:v=>v+'개'});
   h+=row('주방 불가 메뉴',r=>r.block,{fmt:v=>v?'<span class="ng">'+v+'개</span>':'0'});
   h+='<tr class="sec"><th colspan="'+(cols.length+1)+'">메뉴 구성</th></tr>';

@@ -75,7 +75,7 @@ button{cursor:pointer}
 /* ===== plan ===== */
 #planWrap{min-width:0}
 #planBox{position:relative;overflow:hidden;border-radius:14px}
-#plan{position:absolute;left:0;top:0;width:1200px;height:920px;transform-origin:0 0;background:radial-gradient(circle,#d9dcd6 1.4px,transparent 1.6px) 0 0/32px 32px,var(--bg)}
+#plan{position:absolute;left:0;top:0;width:1200px;height:1010px;transform-origin:0 0;background:radial-gradient(circle,#d9dcd6 1.4px,transparent 1.6px) 0 0/32px 32px,var(--bg)}
 .d{position:absolute;border:3px solid var(--ink);border-radius:14px;background:#fff}
 .room{background:#fff}
 .counter{background:#eceeea}
@@ -88,10 +88,9 @@ button{cursor:pointer}
 .gate{position:absolute;font:800 12px/1.3 var(--ui);color:var(--accent);text-align:center;background:var(--bg);padding:4px 2px;transform:translate(-50%,-50%) rotate(-4deg)}
 .carpet{background:repeating-linear-gradient(90deg,#d94040 0 22px,#cf3a3a 22px 44px);box-shadow:inset 0 0 0 4px #f2b632,inset 0 0 0 6px var(--ink);display:flex;align-items:center;justify-content:center;color:#fff;font:800 14px var(--ui);letter-spacing:.06em}
 .stagebox{background:repeating-linear-gradient(90deg,#f2b632 0 16px,#f5c24f 16px 32px);display:flex;align-items:center;justify-content:center;font:800 15px var(--ui)}
-.fix{position:absolute;font:700 10.5px var(--ui);color:#55595a;display:flex;gap:4px;flex-wrap:wrap}
-.fix span{background:#fff;border:1.5px solid #9aa097;border-radius:6px;padding:0 4px;white-space:nowrap}
 svg.layer{position:absolute;left:0;top:0;pointer-events:none}
-.seatzone{position:absolute;border:2.5px dashed var(--alc);border-radius:16px;background:rgba(139,92,246,.05)}
+.fixt{position:absolute;width:84px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:2px;font:700 10px/1.2 var(--ui);color:#55595a;text-align:center;pointer-events:none}
+.fixt i{font-style:normal;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:#fff;border:2.5px solid var(--ink);font-size:16px}
 
 /* slots */
 .slot{position:absolute;border:2px dashed #b9beb5;border-radius:10px;background:rgba(255,255,255,.75);display:flex;align-items:center;justify-content:center;color:#a6aba2;font:700 11px/1.2 var(--ui);text-align:center;transition:background .12s,border-color .12s}
@@ -108,8 +107,6 @@ svg.layer{position:absolute;left:0;top:0;pointer-events:none}
 .it .x{position:absolute;right:1px;top:1px;width:16px;height:16px;border:none;background:none;font:800 13px/1 var(--ui);color:#8a8f87}
 .it .x:hover{color:var(--red)}
 .it .ic{position:absolute;left:3px;top:2px;font-size:10.5px;line-height:1}
-.slot.small .it .e{font-size:18px}
-.slot.small .it .n{font-size:10px}
 #hongso{position:absolute;display:flex;align-items:center;gap:6px;padding:4px 8px;border:3px solid var(--ink);border-radius:12px;background:var(--hot-soft);box-shadow:2px 2px 0 var(--ink)}
 #hongso .e{font-size:24px}
 #hongso b{font:900 14px var(--ui)}
@@ -189,8 +186,7 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 #vdone span.tot{background:var(--ink);color:#fff}
 .vbtns{display:flex;gap:6px;flex-shrink:0}
 #vbox{position:relative;overflow:hidden;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);flex-shrink:0}
-#vplan{position:absolute;left:0;top:0;width:1200px;height:920px;transform-origin:0 0;background:radial-gradient(circle,#dfe2dc 1.2px,transparent 1.4px) 0 0/32px 32px,#fbfbf8}
-#vplan .seatzone{border-color:#cdbff5;background:rgba(139,92,246,.04)}
+#vplan{position:absolute;left:0;top:0;width:1200px;height:1010px;transform-origin:0 0;background:radial-gradient(circle,#dfe2dc 1.2px,transparent 1.4px) 0 0/32px 32px,#fbfbf8}
 .vd{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .vd .dish{position:relative;width:74%;aspect-ratio:1.25;display:flex;align-items:center;justify-content:center}
 .vd .dish span{position:absolute;font-size:24px;line-height:1;filter:drop-shadow(0 1px 0 rgba(0,0,0,.18))}
@@ -202,14 +198,11 @@ body.dragging,body.dragging *{cursor:grabbing!important}
 .vd.bowl .dish{border-radius:50%/42%;background:radial-gradient(ellipse,#fff7ec 0 55%,#f3dcc0 56%);border:2.5px solid var(--ink);box-shadow:2px 3px 0 rgba(0,0,0,.18)}
 .vd.stand .dish{border-radius:50%;background:radial-gradient(circle,#fffdf6 0 60%,#f6e7b8 61%);border:2.5px solid var(--ink);box-shadow:0 7px 0 -3px #fff,0 7px 0 -1px var(--ink)}
 .vd.tub .dish{border-radius:8px 8px 18px 18px;background:radial-gradient(circle at 25% 75%,#fff 0 3px,transparent 4px),radial-gradient(circle at 70% 80%,#fff 0 3px,transparent 4px),linear-gradient(160deg,#e8f5fd,#b9d8ec);border:2.5px solid var(--ink)}
-.vd.sm .dish span{font-size:18px}
 .vd .vn{font:800 11.5px/1.2 var(--ui);text-align:center;background:rgba(255,255,255,.95);border-radius:6px;padding:1px 5px;max-width:100%;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.vd.sm .vn{font-size:10px}
 .vempty{position:absolute;border:2px dashed #d3d6cf;border-radius:12px;display:flex;align-items:center;justify-content:center;font:700 10.5px var(--ui);color:#b5b9b1}
 .vhong{position:absolute;display:flex;align-items:center;gap:10px;padding:4px 12px;border:3px solid var(--ink);border-radius:12px;background:var(--hot-soft);box-shadow:2px 2px 0 var(--ink)}
 .vhong .vh1{font-size:28px}.vhong .vh2{font-size:20px;margin-left:auto;letter-spacing:2px}
 .vhong b{display:block;font:900 14px var(--ui)}.vhong small{font:600 11px var(--ui);color:#55595a}
-.vseat{position:absolute;transform:translate(-50%,-50%);font-size:15px;line-height:1}
 .vstep{position:absolute;display:flex;align-items:center;gap:5px;padding:2px 9px 2px 3px;background:#fff;border:2px solid var(--accent);border-radius:99px;font:800 12px var(--ui);color:var(--accent);white-space:nowrap;box-shadow:1.5px 1.5px 0 rgba(0,0,0,.15);z-index:3}
 .vstep:has(b:only-child){padding:2px}
 .vstep b{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font:900 13px var(--ui)}
@@ -294,7 +287,7 @@ body.cmping{overflow:hidden}
   <section id="planWrap">
     <div id="planBox" class="panel"><div id="plan"></div></div>
     <div id="tray" class="panel">
-      <h3>🧺 준비물·예비 (테이블 밖) <small>소모품·워머, 예비 음식, 아직 자리 못 정한 상품을 놓는 곳</small></h3>
+      <h3>🧺 배치 안 함 — 준비물·예비 (지도에 없는 곳) <small>소모품·워머, 예비 음식, 아직 자리 못 정한 상품을 놓는 곳</small></h3>
       <div id="trayGrid"></div>
       <div class="legendRow">
         <span>🛒12/11 = 행사 당일 오전 구매</span><span>🔥 화구 조리</span><span>♨️ 찜기·데우기</span><span>🍳 그리들</span><span>🔪 손질·담기</span><span>⛔ 주방 불가</span><span>🧊 냉동고 필요</span>
@@ -329,19 +322,27 @@ const HONG={
   v3:{n:'노션 원안 (국내산 로스 20kg+새송이·쌈장)',parts:[['r03',20],['x04',5],['x05',3],['x06',6],['x07',2],['x08',1]],extra:0}};
 const HONG_SRV=95;
 /* ---------- 배치도 자리 ---------- */
-const Z={island:{n:'아일랜드 식탁',hint:'콜드'},main:{n:'메인 배식대',hint:'따뜻한 요리'},high:{n:'카페테리아 테이블',hint:'디저트·과일'},counter:{n:'카운터',hint:'음료'},seat:{n:'ㄷ자 좌석 테이블',hint:'주류·음료'},tray:{n:'준비물·예비',hint:''}};
+const Z={island:{n:'아일랜드 식탁',hint:'콜드'},main:{n:'메인 배식대',hint:'따뜻한 요리'},high:{n:'카페테리아 앞 테이블',hint:'디저트·과일'},tray:{n:'준비물·예비',hint:''}};
 const SLOTS=[];
 // 아일랜드 5x2
 for(let r=0;r<2;r++)for(let c=0;c<5;c++)SLOTS.push({id:'island-'+(r*5+c),z:'island',x:748+c*87,y:172+r*104,w:82,h:98});
 // 메인 배식대 2x7
 for(let r=0;r<7;r++)for(let c=0;c<2;c++)SLOTS.push({id:'main-'+(r*2+c),z:'main',x:470+c*116,y:150+r*94,w:110,h:88});
-// 카페테리아 테이블 2x4
-for(let r=0;r<4;r++)for(let c=0;c<2;c++)SLOTS.push({id:'high-'+(r*2+c),z:'high',x:144+c*128,y:234+r*124,w:120,h:116});
-// 카운터 위 4
-for(let c=0;c<4;c++)SLOTS.push({id:'counter-'+c,z:'counter',x:86+c*80,y:104,w:74,h:82,small:1});
-// ㄷ자 안쪽 테이블 세팅 3x2
-for(let r=0;r<2;r++)for(let c=0;c<3;c++)SLOTS.push({id:'seat-'+(r*3+c),z:'seat',x:830+c*96,y:520+r*122,w:88,h:112});
+// 카페테리아 앞 테이블 2x6 (위 4행 디저트·과일, 아래 2행 음료·주류). 카운터·ㄷ자 안쪽엔 칸 없음
+for(let r=0;r<6;r++)for(let c=0;c<2;c++)SLOTS.push({id:'high-'+(r*2+c),z:'high',x:144+c*128,y:190+r*104,w:120,h:98,hint:r<4?'디저트·과일':'음료·주류'});
 const TRAY=[];for(let i=0;i<12;i++)TRAY.push({id:'tray-'+i,z:'tray'});
+const PH=1010;
+// 옛 자리(counter-*/seat-*)의 상품을 카페테리아 빈칸(음료 행부터) → 트레이 빈칸 → 트레이 새 칸으로. 버리지 않음
+function migrateSlots(sl){sl=sl&&typeof sl==='object'?sl:{};
+  const old=Object.keys(sl).filter(k=>/^(counter|seat)-/.test(k)).sort((a,b)=>a[0]!==b[0]?(a[0]<b[0]?-1:1):(parseInt(a.split('-')[1])||0)-(parseInt(b.split('-')[1])||0));
+  if(!old.length)return sl;
+  const o=Object.assign({},sl);old.forEach(k=>delete o[k]);
+  const free=[8,9,10,11,0,1,2,3,4,5,6,7].map(n=>'high-'+n).filter(k=>!o[k]);
+  old.forEach(k=>{const v=sl[k];if(!v)return;let to=free.shift();if(!to){let i=0;while(o['tray-'+i])i++;to='tray-'+i}o[to]=v});
+  return o}
+// 트레이 칸이 모자라면 늘림 (옮겨 온 상품용)
+function ensureTray(){const mx=Math.min(99,Math.max(-1,...Object.keys(S.slots).filter(k=>/^tray-\d+$/.test(k)).map(k=>+k.slice(5))));
+  while(TRAY.length<=mx){const sl={id:'tray-'+TRAY.length,z:'tray'};TRAY.push(sl);sl.el=el('div','slot',$('trayGrid'));sl.el.dataset.slot=sl.id}}
 
 /* ---------- 상태 ---------- */
 const KEY='jb10-banquet-planner-v1'+(INIT&&INIT._t?'-'+INIT._t:'');
@@ -410,10 +411,12 @@ function drawPlan(C,view){CV=C||plan;
   zl(24,10,'☕ 카페테리아','디저트 · 과일 · 음료','#ffe7a3');
   box('counter',30,70,48,750);
   const sk=box('counter',36,250,36,90,'<div style="font:800 11px/1.25 var(--ui);text-align:center;padding-top:14px">싱<br>크<br>대</div>');sk.style.background='#dfe6ea';sk.style.borderWidth='2px';
-  box('counter',78,70,334,124);
-  const fx=el('div','fix',CV,'<span>☕ 커피머신</span><span>🟤 믹스커피</span><span>💧 정수기</span><span>🍵 컵·티백</span>');Object.assign(fx.style,{left:'86px',top:'78px'});
-  box('',130,214,264,512,null,'var(--sweet)');
-  const fx2=el('div','fix',CV,'<span>☕ 디카페인 머신 (기존)</span>');Object.assign(fx2.style,{left:'86px',top:'752px'});
+  box('counter',78,70,334,82);
+  // 고정 설비 (수정 불가 · 칸 없음)
+  const fixt=(x,y,e,n)=>{const f=el('div','fixt',CV,'<i>'+e+'</i>'+n);f.style.left=x+'px';f.style.top=y+'px'};
+  [['☕','카페인 커피머신'],['🟤','믹스커피 머신'],['💧','정수기'],['🍵','종이컵·사탕·티백']].forEach(([e,n],i)=>fixt(120+i*84,78,e,n));
+  fixt(54,470,'☕','커피<br>시럽');fixt(54,640,'☕','디카페인<br>커피머신');
+  box('',130,170,264,650,null,'var(--sweet)');
   // 벽·통로
   [[422,60,8,300],[422,560,8,270]].forEach(([x,y,w,h])=>{const w_=el('div','wall',CV);Object.assign(w_.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'})});
   const g=el('div','gate',CV,'오픈<br>통로');g.style.left='426px';g.style.top='460px';
@@ -426,29 +429,32 @@ function drawPlan(C,view){CV=C||plan;
   const isl=box('',740,152,440,226,null,'var(--accent)');
   zl(744,380,'🥗 아일랜드 식탁','주방 바로 앞 · 콜드 파트','var(--accent-soft)');
   // ㄷ자 좌석
-  const L=770,R=1150,T=470,B=900;let svg='<path d="M'+L+' '+B+' L'+L+' '+T+' L'+R+' '+T+' L'+R+' '+B+'" fill="none" stroke="#1d1d1f" stroke-width="44" stroke-linejoin="round"/>'+
+  const L=770,R=1150,T=470,B=830;let svg='<path d="M'+L+' '+B+' L'+L+' '+T+' L'+R+' '+T+' L'+R+' '+B+'" fill="none" stroke="#1d1d1f" stroke-width="44" stroke-linejoin="round"/>'+
     '<path d="M'+L+' '+B+' L'+L+' '+T+' L'+R+' '+T+' L'+R+' '+B+'" fill="none" stroke="#fff" stroke-width="34" stroke-linejoin="round"/>';
   let ci=0;const ch=(x,y)=>svg+='<circle cx="'+x+'" cy="'+y+'" r="8" fill="'+['#e4f0e3','#ffe7a3','#fde0e6','#dbeafb'][ci++%4]+'" stroke="#1d1d1f" stroke-width="2.5"/>';
   for(let y=T+30;y<=B-10;y+=34){ch(L-38,y);ch(R+38,y)}for(let x=L+20;x<=R-20;x+=34)ch(x,T-38);
-  const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','layer');s.setAttribute('width',1200);s.setAttribute('height',920);s.innerHTML=svg;CV.appendChild(s);
-  const sz=el('div','seatzone',CV);Object.assign(sz.style,{left:'818px',top:'506px',width:'304px',height:'262px'});
-  zl(1062,378,'🍻 ㄷ자 좌석','테이블 세팅','#e6dcff');
+  const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','layer');s.setAttribute('width',1200);s.setAttribute('height',PH);s.innerHTML=svg;CV.appendChild(s);
+  zl(850,510,'🍽️ ㄷ자 좌석 · 식사 자리','','#e6dcff');
   // 레드카펫·MC
   box('carpet',20,846,720,46,'🎉 WELCOME · 레드카펫 입장');
-  box('stagebox',900,840,200,52,'🎤 MC 단상');
+  // MC 단상: ㄷ자 열린 쪽 아래 바깥 + 조명 2개 (단상 앞 ㄷ자 안쪽은 비워 둠)
+  const lt=document.createElementNS('http://www.w3.org/2000/svg','svg');lt.setAttribute('class','layer');lt.setAttribute('width',1200);lt.setAttribute('height',PH);
+  lt.innerHTML='<polygon points="874,866 886,866 952,942 862,942" fill="#f6dc8a" opacity=".45"/><polygon points="1034,866 1046,866 1058,942 968,942" fill="#f6dc8a" opacity=".45"/>'+
+    '<circle cx="880" cy="862" r="9" fill="#2b2b2b"/><circle cx="1040" cy="862" r="9" fill="#2b2b2b"/>';CV.appendChild(lt);
+  box('stagebox',860,940,200,56,'🎤 MC 단상');
   if(view)return;
   // 자리
-  SLOTS.forEach(sl=>{const d=el('div','slot'+(sl.small?' small':''),plan);d.dataset.slot=sl.id;Object.assign(d.style,{left:sl.x+'px',top:sl.y+'px',width:sl.w+'px',height:sl.h+'px'});sl.el=d});
+  SLOTS.forEach(sl=>{const d=el('div','slot',plan);d.dataset.slot=sl.id;Object.assign(d.style,{left:sl.x+'px',top:sl.y+'px',width:sl.w+'px',height:sl.h+'px'});sl.el=d});
   const tg=$('trayGrid');TRAY.forEach(sl=>{const d=el('div','slot',tg);d.dataset.slot=sl.id;sl.el=d});
 }
-function fitPlan(){const W=$('planBox').clientWidth;const s=Math.min(1.15,W/1200);plan.style.transform='scale('+s+')';$('planBox').style.height=(920*s)+'px'}
+function fitPlan(){const W=$('planBox').clientWidth;const s=Math.min(1.15,W/1200);plan.style.transform='scale('+s+')';$('planBox').style.height=(PH*s)+'px'}
 const ALLSLOTS=()=>SLOTS.concat(TRAY);
 function slotDef(id){return ALLSLOTS().find(s=>s.id===id)}
 
 /* ---------- 자리 렌더 ---------- */
 function renderSlots(){
-  ALLSLOTS().forEach(sl=>{const d=sl.el;const v=S.slots[sl.id];d.innerHTML='';d.className='slot'+(sl.small?' small':'');
-    if(!v||!item(v.id)){if(v)delete S.slots[sl.id];d.textContent=sl.z==='tray'?'+':(Z[sl.z].hint);return}
+  ALLSLOTS().forEach(sl=>{const d=sl.el;const v=S.slots[sl.id];d.innerHTML='';d.className='slot';
+    if(!v||!item(v.id)){if(v)delete S.slots[sl.id];d.textContent=sl.z==='tray'?'+':(sl.hint||Z[sl.z].hint);return}
     const x=item(v.id);const qty=v.auto?autoQty(x):v.qty;const p=priceOf(x)*qty;
     d.classList.add('full');if(isBlock(x)||x.id==='n02')d.classList.add('warn');
     const ck=CK[x.cook]||['',''];const tag=(chOf(x)==='S2'||chOf(x)==='FC')?'🛒':'';
@@ -549,7 +555,7 @@ function renderSum(){
   h+='<div class="sec note">가격: 코코바다(코스트코 고척점 기준가, 12/1 갱신) · 코스트코는 지점별 가격이 대체로 같지만 재고·일부 델리 상품은 지점마다 달라요. 12/10에 유효한 할인만 반영했고, 12/7 이후 새 할인은 반영 전이에요. 수량은 [추정] 인분 기준이라 실제 팩 중량에 따라 조정하세요.</div>';
   sm.innerHTML=h;$('incSup').onchange=e=>{S.incSup=e.target.checked;update()};
 }
-function update(){renderSlots();renderSum();renderList();save()}
+function update(){S.slots=migrateSlots(S.slots);ensureTray();renderSlots();renderSum();renderList();save()}
 
 /* ---------- 상세 ---------- */
 function openModal(html){$('mbox').innerHTML='<button class="btn sm mx" id="mx">닫기 ✕</button>'+html;$('modal').classList.add('show');$('mx').onclick=closeModal}
@@ -614,22 +620,16 @@ function more(){
 const REC={hong:'v1',items:[
  ['island',[['c01',3],['c05',2],['k04',1],['k05',1],['k01',1],['k02',1],['k03',1],['c10',1],['c13',1],['c07',2]]],
  ['main',[['h02',2],['h25',2],['h16',2],['h15',1],['h13',2],['h22',2],['h26',1],['k10',1],['h11',2],['h01',3],['h27',4],['h29',2],['h30',1]]],
- ['high',[['d01',2],['d04',1],['d06',1],['d10',2],['d13',2],['d24',1],['k08',2],['f02',1]]],
- ['counter',[['b03',2],['b04',1],['b06',2],['b07',1]]],
- ['seat',[['a01',5],['a05',2],['b10',1]]],
+ ['high',[['d01',2],['d04',1],['d06',1],['d10',2],['d13',2],['d24',1],['k08',2],['f02',1],['a01',5],['a05',2],['k21',1],['k22',1]]],
  ['tray',[['s01',1],['s02',1],['s03',1],['s05',1],['s06',1],['s07',1],['s08',1],['s10',1]]]]};
 const NOTION={hong:'v3',items:[
  ['island',[['c05',5],['c01',5],['n02',3],['c07',5],['c17',10],['o06',1]]],
  ['main',[['d23',5],['o02',2],['o01',4],['h01',6],['o03',1],['h26',1],['o04',2],['o05',2],['h37',12],['h27',12]]],
- ['high',[['d01',4],['o07',2],['d23',2],['f13',3],['d09',3],['d02',3],['d11',3],['d16',3]]],
- ['counter',[['b01',3],['b07',1]]],
- ['seat',[['a03',4],['a06',2]]]]};
+ ['high',[['d01',4],['o07',2],['d23',2],['f13',3],['d09',3],['d02',3],['d11',3],['d16',3],['b01',3],['b07',1],['a03',4],['a06',2]]]]};
 const TALK={hong:'v1',items:[
  ['island',[['c01',3],['c05',2],['k04',1],['k14',1],['k12',1],['k02',1],['k03',1],['c10',1],['c13',1],['k11',1]]],
  ['main',[['h42',2],['h25',2],['h16',2],['h15',1],['h13',2],['h22',2],['h26',1],['k10',1],['h11',2],['h27',4],['h29',2],['h30',1],['k15',1],['k16',1]]],
- ['high',[['d01',2],['d04',1],['d06',1],['d10',2],['d13',2],['d24',1],['k08',2],['f02',1]]],
- ['counter',[['b03',2],['b04',1],['b06',2],['b07',1]]],
- ['seat',[['a01',5],['a05',2],['b10',1]]],
+ ['high',[['d01',2],['d04',1],['d06',1],['d10',2],['d13',2],['d24',1],['k08',2],['f02',1],['a01',5],['a05',2],['k21',1],['k22',1]]],
  ['tray',[['s01',1],['s02',1],['s03',1],['s05',1],['s06',1],['s07',1],['s08',1],['s10',1]]]]};
 function presetState(P){const sl={};P.items.forEach(([z,arr])=>{const ss=ALLSLOTS().filter(s=>s.z===z);arr.forEach(([id,q],i)=>{if(ss[i])sl[ss[i].id]={id,qty:q,auto:false}})});return {slots:sl,hong:P.hong,people:90,budget:3000000,cov:50}}
 function defaultVersions(){const t=Date.now();
@@ -644,7 +644,7 @@ $('bShop').onclick=shopping;$('bVer').onclick=versions;$('bCmp').onclick=openCmp
 
 
 /* ---------- 실제 배치 보기 ---------- */
-const ZN={island:'아일랜드',main:'메인 배식대',high:'카페테리아',counter:'카운터 음료',seat:'좌석 테이블 세팅'};
+const ZN={island:'아일랜드',main:'메인 배식대',high:'카페테리아'};
 function dishKind(x){if(x.cat==='hot')return 'chaf';if(x.cat==='drink'||x.cat==='alc')return 'tub';if(x.cat==='fruit')return 'bowl';if(x.cat==='sweet')return 'stand';return 'plate'}
 function dishEmos(x){let e=x.bundle?[...new Set(x.parts.map(([id])=>item(id).emo))]:[x.emo];const o=e.slice();while(e.length<3)e.push(o[e.length%o.length]);return e.slice(0,3)}
 function shortName(n){return n.replace(/\s*\([^)]*\)/g,'').replace(/\s*[0-9.,]+\s*(kg|g|ml|L|P|개|장|팩|입|마리)(\s*[×x]\s*[0-9]+\S*)?/gi,'').replace(/\s+/g,' ').trim()}
@@ -658,13 +658,9 @@ function drawView(){
   SLOTS.forEach(sl=>{const v_=S.slots[sl.id];const x=v_&&item(v_.id);stat[sl.z]=stat[sl.z]||[0,0];stat[sl.z][1]++;
     if(!x){add('vempty',sl.x,sl.y,sl.w,sl.h,'<span>빈 자리</span>');return}
     stat[sl.z][0]++;const k=dishKind(x);const em=dishEmos(x);
-    add('vd '+k+(sl.small?' sm':''),sl.x,sl.y,sl.w,sl.h,'<div class="dish"><span class="a">'+em[0]+'</span><span class="b">'+em[1]+'</span><span class="c">'+em[2]+'</span></div><div class="vn">'+shortName(x.nm)+'</div>')});
-  // ㄷ자 테이블 위 세팅 반복
-  const seatE=SLOTS.filter(sl=>sl.z==='seat'&&S.slots[sl.id]&&item(S.slots[sl.id].id)).map(sl=>item(S.slots[sl.id].id).emo);
-  if(seatE.length){let i=0;const put=(x,y)=>{const e=el('div','vseat',v,seatE[i++%seatE.length]);e.style.left=x+'px';e.style.top=y+'px'};
-    for(let y=520;y<=870;y+=58){put(770,y);put(1150,y)}for(let x=830;x<=1100;x+=58)put(x,470)}
+    add('vd '+k,sl.x,sl.y,sl.w,sl.h,'<div class="dish"><span class="a">'+em[0]+'</span><span class="b">'+em[1]+'</span><span class="c">'+em[2]+'</span></div><div class="vn">'+shortName(x.nm)+'</div>')});
   // 동선
-  const NS='http://www.w3.org/2000/svg';const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','layer');svg.setAttribute('width',1200);svg.setAttribute('height',920);
+  const NS='http://www.w3.org/2000/svg';const svg=document.createElementNS(NS,'svg');svg.setAttribute('class','layer');svg.setAttribute('width',1200);svg.setAttribute('height',PH);
   const mk='<defs><marker id="ah" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#0d5611"/></marker><marker id="ao" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#e8692c"/></marker></defs>';
   const P=(d,o)=>'<path d="'+d+'" fill="none" stroke="'+(o?'#e8692c':'#0d5611')+'" stroke-width="5" stroke-dasharray="3 11" stroke-linecap="round" marker-end="url(#'+(o?'ao':'ah')+')"/>';
   svg.innerHTML=mk+P('M60 838 L700 838 Q770 838 792 812')+P('M960 438 L960 398')+P('M742 300 L716 300')+P('M716 650 Q745 650 752 700')+P('M1188 112 L1192 112 L1192 520',1)+P('M462 470 L398 470');
@@ -676,7 +672,7 @@ function drawView(){
   $('vdone').innerHTML='<span class="tot">배치 완성도 '+Math.round(f/t*100)+'% ('+f+'/'+t+'칸)</span>'+chips;
   const tray=TRAY.filter(sl=>S.slots[sl.id]).length;$('vsub').textContent='창립 10주년 · 12월 11일(금) 19:00 · '+S.people+'명 · 동선 ① 입장·착석 → ② 아일랜드 → ③ 메인 배식대 → 자리 · ④ 홍소육은 대표님이 자리로 서빙 · ⑤ 오픈 통로 지나 카페테리아'+(tray?' · 테이블 밖 준비물 '+tray+'개':'');
   fitView()}
-function fitView(){if(!$('view').classList.contains('show'))return;const W=innerWidth-28,H=innerHeight-$('vhead').offsetHeight-28;const s=Math.min(W/1200,H/920,1.3);const v=$('vplan');v.style.transform='scale('+s+')';$('vbox').style.width=1200*s+'px';$('vbox').style.height=920*s+'px'}
+function fitView(){if(!$('view').classList.contains('show'))return;const W=innerWidth-28,H=innerHeight-$('vhead').offsetHeight-28;const s=Math.min(W/1200,H/PH,1.3);const v=$('vplan');v.style.transform='scale('+s+')';$('vbox').style.width=1200*s+'px';$('vbox').style.height=PH*s+'px'}
 function openView(){$('view').classList.add('show');document.body.classList.add('viewing');drawView()}
 function closeView(){$('view').classList.remove('show');document.body.classList.remove('viewing')}
 $('bView').onclick=openView;$('vClose').onclick=closeView;$('vPrint').onclick=()=>window.print();addEventListener('resize',fitView);
@@ -689,7 +685,7 @@ function statsFor(st){
   const ppl=st.people||90,cov=(st.cov||50)/100;const aq=x=>Math.max(1,Math.ceil(ppl*(['drink','alc','supply'].includes(x.cat)?1:cov)/x.srv));
   const H=HONG[st.hong||'v1'];const hongP=H.parts.reduce((a,[id,q])=>a+item(id).price*q,0)+H.extra;
   const r={cats:{main:hongP,cold:0,hot:0,sweet:0,drink:0,side:0},sup:0,por:0,dpor:0,beer:0,soju:0,fire:0,grid:0,same:0,block:0,menus:0,items:{},hongN:H.n,ppl,budget:st.budget||0};
-  Object.entries(st.slots||{}).forEach(([k,v])=>{const x=v&&item(v.id);if(!x)return;const qty=v.auto?aq(x):v.qty;const cost=priceOf(x)*qty;const z=k.split('-')[0];
+  Object.entries(migrateSlots(st.slots)).forEach(([k,v])=>{const x=v&&item(v.id);if(!x)return;const qty=v.auto?aq(x):v.qty;const cost=priceOf(x)*qty;const z=k.split('-')[0];
     if(x.cat==='supply')r.sup+=cost;else{r.cats[x.cat==='fruit'?'sweet':x.cat==='alc'?'drink':x.cat]+=cost;if(z!=='tray')r.menus++}
     if(['cold','hot'].includes(x.cat))r.por+=qty*x.srv;if(['sweet','fruit'].includes(x.cat))r.dpor+=qty*x.srv;
     const u=UNITS[x.id];if(u&&u[2]==='beer')r.beer+=qty*u[1];if(u&&u[2]==='soju')r.soju+=qty*u[1];
@@ -732,7 +728,7 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;',
 function hhmm(ms){const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
 // 공유 문서는 누구나 쓸 수 있으니 불러오기 전에 모양을 맞춘다
 function cleanData(d){d=d&&typeof d==='object'?d:{};const sl={};
-  Object.entries(d.slots&&typeof d.slots==='object'?d.slots:{}).forEach(([k,v])=>{if(ALLSLOTS().some(s=>s.id===k)&&v&&typeof v.id==='string'&&item(v.id))sl[k]={id:v.id,qty:Math.min(999,Math.max(1,Math.round(Number(v.qty))||1)),auto:!!v.auto}});
+  Object.entries(migrateSlots(d.slots)).forEach(([k,v])=>{if((SLOTS.some(s=>s.id===k)||/^tray-\d{1,2}$/.test(k))&&v&&typeof v.id==='string'&&item(v.id))sl[k]={id:v.id,qty:Math.min(999,Math.max(1,Math.round(Number(v.qty))||1)),auto:!!v.auto}});
   const n=(x,def,lo,hi)=>{x=Number(x);return isFinite(x)?Math.min(hi,Math.max(lo,x)):def};
   return {slots:sl,hong:Object.prototype.hasOwnProperty.call(HONG,d.hong)?d.hong:'v1',people:n(d.people,90,1,1000),budget:n(d.budget,3000000,0,1e10),cov:n(d.cov,50,5,100)}}
 function cleanVer(v){if(!v||typeof v!=='object'||!v.data)return null;let t=v.t&&v.t.toMillis?v.t.toMillis():Number(v.t);if(!(Math.abs(t)<8.64e15))t=Date.now();
@@ -775,7 +771,7 @@ async function shStart(){const local0=JSON.stringify(S.versions);
     const [appM,authM,f]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
     const app=appM.initializeApp(FB_CFG);const db=f.getFirestore(app);
     await authM.signInAnonymously(authM.getAuth(app));
-    SH.fs=f;SH.ref=f.doc(db,PLAN_DOC[0],PLAN_DOC[1]);let seeding=false;
+    SH.fs=f;SH.ref=f.doc(db,PLAN_DOC[0],PLAN_DOC[1]);let seeding=false,reseeding=false;
     f.onSnapshot(SH.ref,{includeMetadataChanges:true},snap=>{
       // 캐시뿐인 스냅샷으로는 공유 모드에 들어가지도, 기본안을 넣지도 않는다
       if(snap.metadata.fromCache&&!SH.on)return;
@@ -785,12 +781,18 @@ async function shStart(){const local0=JSON.stringify(S.versions);
         f.runTransaction(db,async tx=>{const c=(await tx.get(SH.ref)).data()||{};if(c.seeded||Object.keys(c.versions||{}).length)return;
           const by='익명',v={};defaultVersions().forEach((x,j)=>v['s'+(j+1)]={id:'seed'+(j+1),name:x.name,memo:x.memo,t:f.serverTimestamp(),by,data:x.data});
           tx.set(SH.ref,{versions:v,seeded:true,updatedAt:f.serverTimestamp()},{merge:true})}).catch(e=>{seeding=false;console.error(e)})}
+      const oldSeed=v=>v&&typeof v.id==='string'&&/^seed[1-3]$/.test(v.id)&&v.data&&v.data.slots&&typeof v.data.slots==='object'&&Object.keys(v.data.slots).some(k=>/^(counter|seat)-/.test(k));
+      if(!snap.metadata.fromCache&&!reseeding&&[1,2,3,4,5].some(j=>oldSeed(vs['s'+j]))){reseeding=true;
+        // 이름·메모·저장한 사람은 그대로, 데이터만 새 프리셋으로 (id를 바꿔 열린 창의 충돌 확인이 알아채게)
+        f.runTransaction(db,async tx=>{const c=((await tx.get(SH.ref)).data()||{}).versions||{},dv=defaultVersions(),args=[];
+          [1,2,3,4,5].forEach(j=>{const v=c['s'+j];if(oldSeed(v))args.push('versions.s'+j+'.data',dv[+v.id.slice(4)-1].data,'versions.s'+j+'.id',v.id+'-v2')});
+          if(args.length)tx.update(SH.ref,...args,'updatedAt',f.serverTimestamp())}).catch(e=>{reseeding=false;console.error(e)})}
       SH.list=[1,2,3,4,5].map(j=>cleanVer(vs['s'+j]));
       clearTimeout(timer);if(!SH.on){SH.on=true;if(JSON.stringify(S.versions)!==local0)toast('공유 저장소에 연결됐어요. 연결 전 이 브라우저에만 저장한 버전은 공유 목록에 없어요 — 필요한 배치는 다시 저장해 주세요')}shStatus(snap.metadata.fromCache?'lost':'ok');shRefresh()},
     e=>{clearTimeout(timer);console.warn(e);SH.on=false;fail();shRefresh()})
   }catch(e){clearTimeout(timer);fail(e)}}
 /* ---------- 버전 비교표 ---------- */
-const ZORD=[['island','🥗 아일랜드 (콜드)'],['main','🔥 메인 배식대'],['high','☕ 카페테리아 (디저트·과일)'],['counter','🥤 카운터 음료'],['seat','🍻 좌석 테이블 세팅'],['tray','🧺 준비물·예비']];
+const ZORD=[['island','🥗 아일랜드 (콜드)'],['main','🔥 메인 배식대'],['high','☕ 카페테리아 (디저트·과일·음료)'],['tray','🧺 준비물·예비']];
 function openCmp(){
   const cols=[{name:'지금 화면',memo:'',data:snap(),cur:true}].concat(VERS().map((v,i)=>v&&Object.assign({n:i+1},v)).filter(Boolean));
   const st=cols.map(c=>statsFor(c.data));

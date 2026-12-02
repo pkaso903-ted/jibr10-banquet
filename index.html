@@ -335,12 +335,14 @@ for(let r=0;r<6;r++)for(let c=0;c<2;c++)SLOTS.push({id:'high-'+(r*2+c),z:'high',
 const TRAY=[];for(let i=0;i<12;i++)TRAY.push({id:'tray-'+i,z:'tray'});
 const PH=1010;
 // 옛 자리(counter-*/seat-*)의 상품을 카페테리아 빈칸(음료 행부터) → 트레이 빈칸 → 트레이 새 칸으로. 버리지 않음
-function migrateSlots(sl){sl=sl&&typeof sl==='object'?sl:{};
+function migrateSlots(sl){sl=sl&&typeof sl==='object'&&!Array.isArray(sl)?sl:{};
   const old=Object.keys(sl).filter(k=>/^(counter|seat)-/.test(k)).sort((a,b)=>a[0]!==b[0]?(a[0]<b[0]?-1:1):(parseInt(a.split('-')[1])||0)-(parseInt(b.split('-')[1])||0));
-  if(!old.length)return sl;
-  const o=Object.assign({},sl);old.forEach(k=>delete o[k]);
+  const lim=12+Object.keys(sl).filter(k=>/^(tray|counter|seat)-/.test(k)).length,far=Object.keys(sl).filter(k=>/^tray-/.test(k)&&!(+k.slice(5)<lim));
+  if(!old.length&&!far.length)return sl;
+  const o=Object.assign({},sl);old.concat(far).forEach(k=>delete o[k]);
   const free=[8,9,10,11,0,1,2,3,4,5,6,7].map(n=>'high-'+n).filter(k=>!o[k]);
   old.forEach(k=>{const v=sl[k];if(!v)return;let to=free.shift();if(!to){let i=0;while(o['tray-'+i])i++;to='tray-'+i}o[to]=v});
+  far.forEach(k=>{const v=sl[k];if(!v)return;let i=0;while(o['tray-'+i])i++;o['tray-'+i]=v});
   return o}
 // 트레이 칸이 모자라면 늘림 (옮겨 온 상품용)
 function ensureTray(){const mx=Math.min(99,Math.max(-1,...Object.keys(S.slots).filter(k=>/^tray-\d+$/.test(k)).map(k=>+k.slice(5))));
@@ -449,7 +451,7 @@ function drawPlan(C,view){CV=C||plan;
   SLOTS.forEach(sl=>{const d=el('div','slot',plan);d.dataset.slot=sl.id;Object.assign(d.style,{left:sl.x+'px',top:sl.y+'px',width:sl.w+'px',height:sl.h+'px'});sl.el=d});
   const tg=$('trayGrid');TRAY.forEach(sl=>{const d=el('div','slot',tg);d.dataset.slot=sl.id;sl.el=d});
 }
-function fitPlan(){const W=$('planBox').clientWidth;const s=Math.min(1.15,W/1200);plan.style.transform='scale('+s+')';$('planBox').style.height=(PH*s)+'px'}
+function fitPlan(){const W=$('planBox').clientWidth;const s=Math.min(1.15,W/1200);plan.style.transform='scale('+s+')';$('planBox').style.height=(PH*s+6)+'px'}
 const ALLSLOTS=()=>SLOTS.concat(TRAY);
 function slotDef(id){return ALLSLOTS().find(s=>s.id===id)}
 
@@ -674,7 +676,7 @@ function drawView(){
   $('vdone').innerHTML='<span class="tot">배치 완성도 '+Math.round(f/t*100)+'% ('+f+'/'+t+'칸)</span>'+chips;
   const tray=TRAY.filter(sl=>S.slots[sl.id]).length;$('vsub').textContent='창립 10주년 · 12월 11일(금) 19:00 · '+S.people+'명 · 동선 ① 입장·착석 → ② 아일랜드 → ③ 메인 배식대 → 자리 · ④ 홍소육은 대표님이 자리로 서빙 · ⑤ 오픈 통로 지나 카페테리아'+(tray?' · 테이블 밖 준비물 '+tray+'개':'');
   fitView()}
-function fitView(){if(!$('view').classList.contains('show'))return;const W=innerWidth-28,H=innerHeight-$('vhead').offsetHeight-28;const s=Math.min(W/1200,H/PH,1.3);const v=$('vplan');v.style.transform='scale('+s+')';$('vbox').style.width=1200*s+'px';$('vbox').style.height=PH*s+'px'}
+function fitView(){if(!$('view').classList.contains('show'))return;const W=innerWidth-28,H=innerHeight-$('vhead').offsetHeight-28;const s=Math.min((W-6)/1200,(H-6)/PH,1.3);const v=$('vplan');v.style.transform='scale('+s+')';$('vbox').style.width=1200*s+6+'px';$('vbox').style.height=PH*s+6+'px'}
 function openView(){$('view').classList.add('show');document.body.classList.add('viewing');drawView()}
 function closeView(){$('view').classList.remove('show');document.body.classList.remove('viewing')}
 $('bView').onclick=openView;$('vClose').onclick=closeView;$('vPrint').onclick=()=>window.print();addEventListener('resize',fitView);
@@ -842,7 +844,7 @@ $('q').oninput=e=>{q=e.target.value.trim();renderList()};
 addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
 
 /* ---------- 시작 ---------- */
-load();seedVersions();drawPlan();renderTabs();syncInputs();fitPlan();addEventListener('resize',fitPlan);
+load();S.slots=migrateSlots(S.slots);seedVersions();drawPlan();renderTabs();syncInputs();fitPlan();addEventListener('resize',fitPlan);
 if(window.ResizeObserver)new ResizeObserver(fitPlan).observe($('planBox'));
 if(!Object.keys(S.slots).length&&!localStorage_has()&&!INIT)applyPreset(REC);else update();
 function localStorage_has(){try{return !!localStorage.getItem(KEY)}catch(e){return false}}

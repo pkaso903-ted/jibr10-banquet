@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
 <title>10주년 뷔페 배치 & 예산 플래너 · 코스트코 청라점</title>
 <style>
 /*FONTS*/
@@ -254,7 +255,7 @@ body.cmping{overflow:hidden}
   <div class="ttl">
     <div class="eb">창립 10주년 · 12월 11일(금) 19:00 · 코스트코 청라점</div>
     <h1>뷔페 배치 & 예산 플래너</h1>
-    <p><b id="saveSt" style="font-weight:700"></b> · 왼쪽 상품을 끌어서 테이블 칸에 놓기 · 칸끼리 끌면 이동 · 테이블 밖으로 끌거나 ✕ 누르면 빼기 · 상품 클릭 = 상세</p>
+    <p><b id="saveSt" style="font-weight:700"></b> · <b id="shareSt" style="font-weight:700;color:var(--muted)">공유 저장소 연결 중…</b> · 왼쪽 상품을 끌어서 테이블 칸에 놓기 · 칸끼리 끌면 이동 · 테이블 밖으로 끌거나 ✕ 누르면 빼기 · 상품 클릭 = 상세</p>
   </div>
   <div class="inputs">
     <label>인원(명)<input id="inP" class="n" type="number" min="10" max="300" value="90"></label>
@@ -631,9 +632,10 @@ const TALK={hong:'v1',items:[
  ['seat',[['a01',5],['a05',2],['b10',1]]],
  ['tray',[['s01',1],['s02',1],['s03',1],['s05',1],['s06',1],['s07',1],['s08',1],['s10',1]]]]};
 function presetState(P){const sl={};P.items.forEach(([z,arr])=>{const ss=ALLSLOTS().filter(s=>s.z===z);arr.forEach(([id,q],i)=>{if(ss[i])sl[ss[i].id]={id,qty:q,auto:false}})});return {slots:sl,hong:P.hong,people:90,budget:3000000,cov:50}}
-function seedVersions(){if(S.versions&&S.versions.length)return;const t=Date.now();
-  S.versions=[{name:'추천 최저가안',memo:'처음 만든 기본안',t,data:presetState(REC)},{name:'노션 원안 (현재가)',memo:'경영지원본부 노션 목록을 현재 가격으로 환산',t,data:presetState(NOTION)},
+function defaultVersions(){const t=Date.now();
+  return [{name:'추천 최저가안',memo:'처음 만든 기본안',t,data:presetState(REC)},{name:'노션 원안 (현재가)',memo:'경영지원본부 노션 목록을 현재 가격으로 환산',t,data:presetState(NOTION)},
    {name:'토론 반영안 (진행 중)',memo:'갈비찜→닭꼬치, 찜닭 빼기, 보쌈→오리 쌈 코너(메인 끝 2칸), 카나페 연어→살라미, 충무김밥→치즈 플래터, 빈자리→오이탕탕이 · 대기: 당일 품목(초밥 배달·로티세리), 또띠아 수량, 빈자리 추가 후보',t,data:presetState(TALK)}]}
+function seedVersions(){if(S.versions&&S.versions.length)return;S.versions=defaultVersions()}
 function applyPreset(P){S.slots={};S.hong=P.hong;P.items.forEach(([z,arr])=>{const sl=ALLSLOTS().filter(s=>s.z===z);arr.forEach(([id,q],i)=>{if(sl[i])S.slots[sl[i].id]={id,qty:q,auto:false}})});update()}
 $('bRec').onclick=()=>{if(Object.keys(S.slots).length&&!confirm('지금 배치를 지우고 추천 최저가안을 불러올까요?'))return;applyPreset(REC)};
 $('bNotion').onclick=()=>{if(Object.keys(S.slots).length&&!confirm('지금 배치를 지우고 노션 원안(현재 가격 환산)을 불러올까요?'))return;applyPreset(NOTION)};
@@ -694,35 +696,104 @@ function statsFor(st){
     if(['cook','heat','steam'].includes(x.cook))r.fire+=Math.ceil(qty/2);if(x.cook==='grid')r.grid+=qty;if(isBlock(x))r.block++;if(chOf(x)==='S2'||chOf(x)==='FC')r.same++;
     const key=z+'|'+x.id;r.items[key]=(r.items[key]||0)+qty});
   r.food=Object.values(r.cats).reduce((a,b)=>a+b,0);return r}
-function versions(){
-  const V=S.versions||(S.versions=[]);const cur=statsFor(snap());
+function versions(){if(SH.on)SH.seen=SH.ids();renderVersions()}
+function renderVersions(){
+  const V=VERS();const cur=statsFor(snap());
   let h='<h2>📚 버전 저장 <small class="note">최대 5개 · 지금 배치를 칸에 저장해 두고 불러오거나 비교해요</small></h2>';
-  h+='<p class="note" style="margin-top:4px">지금 화면: '+won(cur.food)+' · 1인 '+won(cur.food/cur.ppl)+' · 메뉴 '+cur.menus+'개</p><table><thead><tr><th>#</th><th>이름 · 메모</th><th class="r">음식·음료</th><th class="r">1인</th><th>저장 시각</th><th></th></tr></thead><tbody>';
+  h+='<p class="note" style="margin-top:4px">지금 화면: '+won(cur.food)+' · 1인 '+won(cur.food/cur.ppl)+' · 메뉴 '+cur.menus+'개</p><table><thead><tr><th>#</th><th>이름 · 메모</th><th class="r">음식·음료</th><th class="r">1인</th><th>저장한 사람 · 시각</th><th></th></tr></thead><tbody>';
   for(let i=0;i<5;i++){const v=V[i];
     if(v){const st=statsFor(v.data);const d=new Date(v.t);
-      h+='<tr><td><b>'+(i+1)+'</b></td><td><input data-n="'+i+'" value="'+v.name.replace(/"/g,'&quot;')+'" style="width:100%;height:28px;border:1.5px solid var(--ink);border-radius:6px;padding:0 6px;font:700 12.5px var(--ui)"><input data-m="'+i+'" value="'+(v.memo||'').replace(/"/g,'&quot;')+'" placeholder="메모" style="width:100%;height:24px;margin-top:3px;border:1px solid #c8ccc4;border-radius:6px;padding:0 6px;font:500 11.5px var(--ui)"></td><td class="r">'+won(st.food)+'</td><td class="r">'+won(st.food/st.ppl)+'</td><td><small>'+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'</small></td>'+
+      h+='<tr><td><b>'+(i+1)+'</b></td><td><input data-n="'+i+'" value="'+esc(v.name)+'" style="width:100%;height:28px;border:1.5px solid var(--ink);border-radius:6px;padding:0 6px;font:700 12.5px var(--ui)"><input data-m="'+i+'" value="'+esc(v.memo||'')+'" placeholder="메모" style="width:100%;height:24px;margin-top:3px;border:1px solid #c8ccc4;border-radius:6px;padding:0 6px;font:500 11.5px var(--ui)"></td><td class="r">'+won(st.food)+'</td><td class="r">'+won(st.food/st.ppl)+'</td><td><small>'+(v.by?esc(v.by)+'<br>':'')+(d.getMonth()+1)+'/'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'</small></td>'+
        '<td style="white-space:nowrap"><button class="btn sm" data-load="'+i+'">불러오기</button> <button class="btn sm" data-save="'+i+'">덮어쓰기</button> <button class="btn sm" data-del="'+i+'">삭제</button></td></tr>'}
     else h+='<tr><td><b>'+(i+1)+'</b></td><td colspan="4" class="note">빈 칸</td><td><button class="btn sm pri" data-save="'+i+'">💾 지금 배치 저장</button></td></tr>'}
-  h+='</tbody></table><div class="acts"><button class="btn pri" id="goCmp">📊 버전 비교표 보기</button></div><p class="note" style="margin-top:10px">버전은 이 브라우저에 저장되고, 「💾 이 배치로 파일 저장」으로 만든 파일과 깃허브 게시본에도 함께 담겨요.</p>';
+  h+='</tbody></table><div class="acts"><button class="btn pri" id="goCmp">📊 버전 비교표 보기</button></div><p class="note" style="margin-top:10px">'+(SH.on?'버전 5칸은 공유 저장소에 저장돼 이 페이지를 여는 모두에게 보여요. 배치 화면 편집은 각자 이 브라우저에만 저장돼요.':'버전은 이 브라우저에 저장되고, 「💾 이 배치로 파일 저장」으로 만든 파일과 깃허브 게시본에도 함께 담겨요.')+'</p>';
   openModal(h);
   document.querySelectorAll('#mbox [data-save]').forEach(b=>b.onclick=()=>{const i=+b.dataset.save;if(V[i]&&!confirm((i+1)+'번 「'+V[i].name+'」을 지금 배치로 덮어쓸까요?'))return;
-    const nm=V[i]?V[i].name:prompt('버전 이름','버전 '+(V.length+1));if(nm===null)return;const nv={name:nm||('버전 '+(V.length+1)),memo:V[i]?V[i].memo:'',t:Date.now(),data:snap()};if(V[i])V[i]=nv;else if(V.length<5)V.push(nv);save();versions()});
-  document.querySelectorAll('#mbox [data-load]').forEach(b=>b.onclick=()=>{const v=V[+b.dataset.load];if(!confirm('「'+v.name+'」을 불러올까요? 지금 화면 배치는 바뀌어요 (필요하면 먼저 빈 칸에 저장하세요)'))return;Object.assign(S,JSON.parse(JSON.stringify(v.data)));closeModal();syncInputs();update();toast('「'+v.name+'」 불러옴')});
-  document.querySelectorAll('#mbox [data-del]').forEach(b=>b.onclick=()=>{const i=+b.dataset.del;if(!confirm('「'+V[i].name+'」을 삭제할까요?'))return;V.splice(i,1);save();versions()});
-  document.querySelectorAll('#mbox [data-n]').forEach(inp=>inp.onchange=()=>{V[+inp.dataset.n].name=inp.value.trim()||V[+inp.dataset.n].name;save()});
-  document.querySelectorAll('#mbox [data-m]').forEach(inp=>inp.onchange=()=>{V[+inp.dataset.m].memo=inp.value;save()});
+    const nm=V[i]?V[i].name:prompt('버전 이름','버전 '+(SH.on?i+1:V.length+1));if(nm===null)return;const nv={name:nm||('버전 '+(SH.on?i+1:V.length+1)),memo:V[i]?V[i].memo:'',t:Date.now(),data:snap()};
+    if(SH.on){shSave(i,nv);return}
+    if(V[i])V[i]=nv;else if(V.length<5)V.push(nv);save();renderVersions()});
+  document.querySelectorAll('#mbox [data-load]').forEach(b=>b.onclick=()=>{const v=V[+b.dataset.load];if(!confirm('「'+v.name+'」을 불러올까요? 지금 화면 배치는 바뀌어요 (필요하면 먼저 빈 칸에 저장하세요)'))return;Object.assign(S,cleanData(v.data));closeModal();syncInputs();update();toast('「'+v.name+'」 불러옴')});
+  document.querySelectorAll('#mbox [data-del]').forEach(b=>b.onclick=()=>{const i=+b.dataset.del;if(!confirm('「'+V[i].name+'」을 삭제할까요?'))return;if(SH.on){shWrite(i,null);return}V.splice(i,1);save();renderVersions()});
+  document.querySelectorAll('#mbox [data-n]').forEach(inp=>inp.onchange=()=>{const i=+inp.dataset.n,nm=inp.value.trim()||V[i].name;if(SH.on){shWrite(i,nm,'name');return}V[i].name=nm;save()});
+  document.querySelectorAll('#mbox [data-m]').forEach(inp=>inp.onchange=()=>{const i=+inp.dataset.m;if(SH.on){shWrite(i,inp.value,'memo');return}V[i].memo=inp.value;save()});
   $('goCmp').onclick=()=>{closeModal();openCmp()};
 }
 function compact(){S.versions=(S.versions||[]).filter(Boolean).slice(0,5)}
+
+/* ---------- 버전 공유 (Firestore) ---------- */
+// 버전 5칸만 공유. 배치 편집(S)은 계속 localStorage. 연결 전·실패 시엔 기존 로컬 버전(S.versions) 사용.
+const FB_V='10.12.5';
+const FB_CFG={"apiKey": "AIzaSyCgjqWCQpAaqgcwge11Hl3hx91fsaltgd0", "authDomain": "daily-english-jmh.firebaseapp.com", "projectId": "daily-english-jmh", "storageBucket": "daily-english-jmh.firebasestorage.app", "messagingSenderId": "1058181338255", "appId": "1:1058181338255:web:adf9447e21fd9f6c4e0cfa"};
+const PLAN_DOC=['banquet10','6fbaf1s52qcicpjw78j2'];
+const NICK_KEY='jb10-banquet-nick';
+const SH={on:false,fs:null,ref:null,list:[null,null,null,null,null],seen:null,ids(){return this.list.map(v=>v&&v.id)}};
+function VERS(){return SH.on?SH.list:(S.versions||(S.versions=[]))}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function hhmm(ms){const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+// 공유 문서는 누구나 쓸 수 있으니 불러오기 전에 모양을 맞춘다
+function cleanData(d){d=d&&typeof d==='object'?d:{};const sl={};
+  Object.entries(d.slots&&typeof d.slots==='object'?d.slots:{}).forEach(([k,v])=>{if(ALLSLOTS().some(s=>s.id===k)&&v&&typeof v.id==='string'&&item(v.id))sl[k]={id:v.id,qty:Math.max(1,Math.round(Number(v.qty))||1),auto:!!v.auto}});
+  const n=(x,def,lo,hi)=>{x=Number(x);return isFinite(x)?Math.min(hi,Math.max(lo,x)):def};
+  return {slots:sl,hong:HONG[d.hong]?d.hong:'v1',people:n(d.people,90,1,1000),budget:n(d.budget,3000000,0,1e10),cov:n(d.cov,50,5,100)}}
+function cleanVer(v){if(!v||typeof v!=='object'||!v.data)return null;const t=v.t&&v.t.toMillis?v.t.toMillis():Number(v.t)||Date.now();
+  return {id:String(v.id||t),name:String(v.name||'이름 없음').slice(0,80),memo:String(v.memo||'').slice(0,300),by:String(v.by||'익명').slice(0,30),t,data:cleanData(v.data)}}
+function nick(){let n=null;try{n=localStorage.getItem(NICK_KEY)}catch(e){}
+  if(n===null){n=(prompt('닉네임을 알려 주세요. 버전 목록에 「저장한 사람」으로 보여요 (비워 두면 익명)','')||'').trim().slice(0,30)||'익명';try{localStorage.setItem(NICK_KEY,n)}catch(e){}}
+  return n}
+function shStatus(kind){const e=$('shareSt');if(!e)return;
+  const M={ok:['✔ 공유 저장소 연결됨 (버전은 모두에게 보여요)','var(--accent)'],off:['공유 저장소 연결 안 됨 — 이 브라우저에만 저장','var(--red)'],lost:['⚠ 공유 저장소 연결 끊김 — 다시 연결되면 버전이 맞춰져요','var(--red)']};
+  const m=M[kind];if(m){e.textContent=m[0];e.style.color=m[1]}}
+function shRefresh(){
+  if($('modal').classList.contains('show')&&$('goCmp')){const a=document.activeElement;
+    // 이름·메모 입력 중이면 끝난 뒤 다시 그림
+    if(a&&a.tagName==='INPUT'&&$('mbox').contains(a))a.addEventListener('blur',()=>setTimeout(()=>{if($('goCmp'))renderVersions()}),{once:true});else renderVersions()}
+  if($('cmp').classList.contains('show')){const w=document.querySelector('#cmp .cwrap'),sx=w&&w.scrollLeft,sy=w&&w.scrollTop,cy=$('cmp').scrollTop;openCmp();const w2=document.querySelector('#cmp .cwrap');if(w2){w2.scrollLeft=sx;w2.scrollTop=sy}$('cmp').scrollTop=cy}}
+// 슬롯 하나만 점 경로로 갱신 (다른 슬롯은 건드리지 않음). val=null → 그 슬롯 필드 삭제, field 있으면 name/memo 만
+async function shWrite(i,val,field){const f=SH.fs,k='versions.s'+(i+1)+(field?'.'+field:'');
+  try{await f.updateDoc(SH.ref,k,val===null?f.deleteField():val,'updatedAt',f.serverTimestamp())}
+  catch(e){console.error(e);toast('공유 저장소에 반영하지 못했어요 — 연결을 확인해 주세요')}}
+// 덮어쓰기: 트랜잭션으로 서버 값을 읽어, 마지막으로 본 뒤 남이 바꿨으면 확인 후 저장
+async function shSave(i,nv){const f=SH.fs,k='s'+(i+1);
+  const by=nick(),id=Math.random().toString(36).slice(2,10)+Date.now().toString(36);let expect=SH.seen?SH.seen[i]:SH.ids()[i];
+  for(;;){let other=null;
+    try{await f.runTransaction(SH.ref.firestore,async tx=>{other=null;const d=(await tx.get(SH.ref)).data()||{};const cur=cleanVer((d.versions||{})[k]);
+        if((cur?cur.id:null)!==(expect||null)){other=cur;return}
+        tx.update(SH.ref,'versions.'+k,{id,name:nv.name,memo:nv.memo||'',t:f.serverTimestamp(),by,data:nv.data},'updatedAt',f.serverTimestamp())})}
+    catch(e){console.error(e);toast('공유 저장소에 저장하지 못했어요 — 연결을 확인해 주세요');return}
+    if(!other){if(SH.seen)SH.seen[i]=id;toast((i+1)+'번 「'+nv.name+'」 저장했어요 (모두에게 보여요)');return}
+    if(!confirm(other.by+'가 '+hhmm(other.t)+'에 '+(i+1)+'번 「'+other.name+'」으로 바꿨어요. 덮어쓸까요?')){if(SH.seen)SH.seen[i]=other.id;renderVersions();return}
+    expect=other.id}}
+async function shStart(){
+  const fail=e=>{if(e)console.warn('공유 저장소 연결 실패 — 이 브라우저에만 저장',e);if(!SH.on)shStatus('off')};
+  const timer=setTimeout(()=>{if(!SH.on)shStatus('off')},8000);
+  try{
+    const base='https://www.gstatic.com/firebasejs/'+FB_V+'/';
+    const [appM,authM,f]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-firestore.js')]);
+    const app=appM.initializeApp(FB_CFG);const db=f.getFirestore(app);
+    await authM.signInAnonymously(authM.getAuth(app));
+    SH.fs=f;SH.ref=f.doc(db,PLAN_DOC[0],PLAN_DOC[1]);let seeding=false;
+    f.onSnapshot(SH.ref,{includeMetadataChanges:true},snap=>{
+      // 캐시뿐인 스냅샷으로는 공유 모드에 들어가지도, 기본안을 넣지도 않는다
+      if(snap.metadata.fromCache&&!SH.on)return;
+      const d=snap.data({serverTimestamps:'estimate'})||{},vs=d.versions||{};
+      // 첫 연결에 문서가 없거나 versions가 비면 기본 3개를 한 번만 (seeded 표시로 전부 지운 뒤 되살아나지 않게)
+      if(!snap.metadata.fromCache&&!d.seeded&&!Object.keys(vs).length&&!seeding){seeding=true;
+        f.runTransaction(db,async tx=>{const c=(await tx.get(SH.ref)).data()||{};if(c.seeded||Object.keys(c.versions||{}).length)return;
+          const by='익명',v={};defaultVersions().forEach((x,j)=>v['s'+(j+1)]={id:'seed'+(j+1),name:x.name,memo:x.memo,t:f.serverTimestamp(),by,data:x.data});
+          tx.set(SH.ref,{versions:v,seeded:true,updatedAt:f.serverTimestamp()},{merge:true})}).catch(e=>{seeding=false;console.error(e)})}
+      SH.list=[1,2,3,4,5].map(j=>cleanVer(vs['s'+j]));
+      clearTimeout(timer);if(!SH.on){SH.on=true;SH.seen=SH.ids()}shStatus(snap.metadata.fromCache?'lost':'ok');shRefresh()},
+    e=>{clearTimeout(timer);console.warn(e);SH.on=false;fail();shRefresh()})
+  }catch(e){clearTimeout(timer);fail(e)}}
 /* ---------- 버전 비교표 ---------- */
 const ZORD=[['island','🥗 아일랜드 (콜드)'],['main','🔥 메인 배식대'],['high','☕ 카페테리아 (디저트·과일)'],['counter','🥤 카운터 음료'],['seat','🍻 좌석 테이블 세팅'],['tray','🧺 준비물·예비']];
 function openCmp(){
-  const cols=[{name:'지금 화면',memo:'',data:snap(),cur:true}].concat((S.versions||[]).filter(Boolean));
+  const cols=[{name:'지금 화면',memo:'',data:snap(),cur:true}].concat(VERS().map((v,i)=>v&&Object.assign({n:i+1},v)).filter(Boolean));
   const st=cols.map(c=>statsFor(c.data));
   const minFood=Math.min(...st.map(r=>r.food));
   const row=(lab,f,opt={})=>{const vals=st.map(f);let h='<tr><th>'+lab+'</th>';vals.forEach((v,i)=>{const best=opt.best&&v===opt.best(vals);h+='<td class="r'+(best?' best':'')+'">'+(opt.fmt?opt.fmt(v,st[i]):v)+'</td>'});return h+'</tr>'};
   let h='<div id="cmpHead"><div><div class="eb">버전 비교 · 지금 화면 + 저장된 버전 '+(cols.length-1)+'개</div><h2>📊 배치 버전 비교표</h2><p class="note">초록 = 가장 저렴 · 노란 줄 = 버전마다 다른 메뉴 · 숫자 = 수량(팩·세트)</p></div><div class="vbtns"><button class="btn" id="cPr">인쇄 / PDF</button><button class="btn" id="cVer">📚 버전 관리</button><button class="btn pri" id="cX">✕ 닫기</button></div></div>';
-  h+='<div class="cwrap"><table class="ctab"><thead><tr><th>구분</th>'+cols.map((c,i)=>'<th class="vc'+(c.cur?' cur':'')+'">'+(c.cur?'지금 화면':(i)+'. '+c.name)+(c.memo?'<small>'+c.memo+'</small>':'')+'</th>').join('')+'</tr></thead><tbody>';
+  h+='<div class="cwrap"><table class="ctab"><thead><tr><th>구분</th>'+cols.map((c,i)=>'<th class="vc'+(c.cur?' cur':'')+'">'+(c.cur?'지금 화면':c.n+'. '+esc(c.name))+(c.memo?'<small>'+esc(c.memo)+'</small>':'')+'</th>').join('')+'</tr></thead><tbody>';
   h+='<tr class="sec"><th colspan="'+(cols.length+1)+'">예산</th></tr>';
   h+=row('음식·음료 합계',r=>r.food,{fmt:v=>won(v),best:vs=>Math.min(...vs)});
   h+=row('1인당',r=>Math.round(r.food/r.ppl),{fmt:v=>won(v),best:vs=>Math.min(...vs)});
@@ -767,6 +838,7 @@ load();seedVersions();drawPlan();renderTabs();syncInputs();fitPlan();addEventLis
 if(window.ResizeObserver)new ResizeObserver(fitPlan).observe($('planBox'));
 if(!Object.keys(S.slots).length&&!localStorage_has()&&!INIT)applyPreset(REC);else update();
 function localStorage_has(){try{return !!localStorage.getItem(KEY)}catch(e){return false}}
+shStart();
 })();
 </script>
 </body>

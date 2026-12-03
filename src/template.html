@@ -68,7 +68,7 @@ button{cursor:pointer}
 .pc .pr small{display:block;font:600 10px var(--ui);color:var(--muted)}
 .pc.used{border-style:dashed;opacity:.62}
 .bdg{display:inline-block;font:700 9.5px/1.5 var(--ui);padding:0 5px;border-radius:5px;margin:2px 3px 0 0;border:1.3px solid currentColor;white-space:nowrap}
-.b-S1{color:#0d5611;background:#e4f0e3}.b-S2{color:#b4441a;background:#fde6da}.b-FC{color:#b4441a;background:#fde6da}
+.b-S1{color:#0d5611;background:#e4f0e3}.b-S2{color:#b4441a;background:#fde6da}.b-FC{color:#b4441a;background:#fde6da}.b-DL{color:#8a5a00;background:#ffe9b8}
 .b-ON{color:#1f5fb8;background:#e2edfb}.b-CO{color:#6b4bc4;background:#efe8fe}.b-IN{color:#5b5f57;background:#eceeea}
 .b-warn{color:#c02626;background:#fde4e4}.b-ck{color:#6b4e00;background:#fff3d6}.b-dc{color:#c02626;background:#fff}
 
@@ -291,7 +291,7 @@ body.cmping{overflow:hidden}
       <input id="q" type="search" placeholder="상품명 검색 (예: 초밥, 케이크, 맥주)">
       <div class="tabs" id="tabs"></div>
       <div class="flt">
-        <label>구매처 <select id="fCh"><option value="">전체</option><option value="S1">12/10 청라점</option><option value="S2">12/11 당일 구매</option><option value="ON">온라인 주문</option><option value="CO">코스트코 온라인(참고)</option></select></label>
+        <label>구매처 <select id="fCh"><option value="">전체</option><option value="S1">12/10 청라점</option><option value="S2">12/11 당일 구매</option><option value="DL">12/11 배달</option><option value="ON">온라인 주문</option><option value="CO">코스트코 온라인(참고)</option></select></label>
         <label>조리 <select id="fCk"><option value="">전체</option><option value="nocook">조리 없음·손질만</option><option value="heat">데우기·조리 필요</option><option value="block">주방 불가(오븐·튀김)</option></select></label>
         <label>정렬 <select id="fSo"><option value="">분류순</option><option value="pp">1인분 단가 낮은순</option><option value="p">가격 낮은순</option></select></label>
         <label><input type="checkbox" id="fHide" checked> 주방 불가 숨기기</label>
@@ -328,7 +328,7 @@ const INIT=/*INIT*/null/*END*/;
 const CAT={cold:{n:'콜드·델리',c:'var(--accent)'},hot:{n:'따뜻한 요리',c:'var(--hot)'},sweet:{n:'디저트·베이커리',c:'var(--sweet)'},fruit:{n:'과일',c:'#e39ab2'},
   drink:{n:'음료',c:'var(--drink)'},alc:{n:'주류',c:'var(--alc)'},side:{n:'재료·소스',c:'var(--side)'},supply:{n:'소모품·대여',c:'var(--supply)'}};
 const TABS=[['','전체'],['combo','조합 메뉴'],['cold','콜드·델리'],['hot','따뜻한 요리'],['sweet','디저트'],['fruit','과일'],['drink','음료'],['alc','주류'],['side','재료·소스'],['supply','소모품']];
-const CH={S1:'12/10 청라점',S2:'12/11 당일',FC:'12/11 푸드코트',ON:'온라인 주문',CO:'코스트코 온라인',IN:'구내식당'};
+const CH={S1:'12/10 청라점',S2:'12/11 당일',FC:'12/11 푸드코트',DL:'12/11 배달',ON:'온라인 주문',CO:'코스트코 온라인',IN:'구내식당'};
 const CK={none:['',''],prep:['🔪','손질·담기'],heat:['♨️','데우기(화구)'],cook:['🔥','화구 조리'],steam:['♨️','찜기(화구)'],grid:['🍳','그리들'],rice:['🍚','밥솥'],oven:['⛔','오븐 필요(불가)'],fry:['⛔','튀김기·에어프라이어 필요(불가)'],frz:['🧊','냉동고 보관']};
 const UNITS={a01:['캔',24,'beer'],a02:['캔',24,'beer'],a03:['캔',20,'beer'],a04:['캔',24,'beer'],a05:['병',20,'soju'],a06:['병',20,'soju'],a07:['병',20,'soju'],b10:['캔',24,'nab']};
 const byId={};DB.forEach(x=>byId[x.id]=x);
@@ -476,7 +476,7 @@ function renderSlots(){
     if(!v||!item(v.id)){if(v)delete S.slots[sl.id];d.textContent=sl.z==='tray'?'+':(sl.hint||Z[sl.z].hint);return}
     const x=item(v.id);const qty=v.auto?autoQty(x):v.qty;const p=priceOf(x)*qty;
     d.classList.add('full');if(isBlock(x)||x.id==='n02')d.classList.add('warn');
-    const ck=CK[x.cook]||['',''];const tag=(chOf(x)==='S2'||chOf(x)==='FC')?'🛒':'';
+    const ck=CK[x.cook]||['',''];const tag=(chOf(x)==='S2'||chOf(x)==='FC')?'🛒':chOf(x)==='DL'?'🛵':'';
     const unit=x.pack&&x.pack.includes('kg 단위')?'kg':'';
     const it=el('div','it',d,'<span class="ic">'+tag+(ck[0]||'')+'</span><button class="x" title="빼기">✕</button><div class="e">'+x.emo+'</div><div class="n" title="'+x.nm+'">'+x.nm+'</div>'+
       '<div class="qr"><button data-d="-1">−</button><input value="'+qty+'" inputmode="numeric">'+(unit?'<span style="font-size:9px">kg</span>':'')+'<button data-d="1">+</button></div><div class="sub">'+won(p)+'</div>');
@@ -515,7 +515,7 @@ let tt;function toast(t,undo){$('toastT').textContent=t;$('toast').classList.add
 function placed(){return Object.entries(S.slots).filter(([k,v])=>v&&item(v.id)).map(([k,v])=>{const x=item(v.id);const qty=v.auto?autoQty(x):v.qty;return {slot:k,x,qty,cost:priceOf(x)*qty}})}
 function calc(){
   const P=placed();const hongP=renderHong();
-  const cats={main:hongP,cold:0,hot:0,sweet:0,drink:0,side:0};let sup=0;const chs={};let por=0,dpor=0,beer=0,soju=0;let fire=0,grid=0,prep=0,warm=0;const warns=[];const block=[],same=[],co=[],on=[],frz=[];let rice=false;
+  const cats={main:hongP,cold:0,hot:0,sweet:0,drink:0,side:0};let sup=0;const chs={};let por=0,dpor=0,beer=0,soju=0;let fire=0,grid=0,prep=0,warm=0;const warns=[];const block=[],same=[],dl=[],co=[],on=[],frz=[];let rice=false;
   const addCh=(c,v)=>chs[c]=(chs[c]||0)+v;
   addCh('S1',hongP);
   P.forEach(({slot,x,qty,cost})=>{
@@ -525,11 +525,11 @@ function calc(){
     if(['cold','hot'].includes(x.cat))por+=qty*x.srv;if(['sweet','fruit'].includes(x.cat))dpor+=qty*x.srv;
     const u=UNITS[x.id];if(u&&u[2]==='beer')beer+=qty*u[1];if(u&&u[2]==='soju')soju+=qty*u[1];
     if(['cook','heat','steam'].includes(x.cook))fire+=Math.ceil(qty/2);if(x.cook==='grid')grid+=qty;if(x.cook==='prep')prep++;if(x.cook==='rice')rice=true;
-    if(isBlock(x))block.push(x.nm);if(chOf(x)==='S2'||chOf(x)==='FC')same.push(x.nm);if(chOf(x)==='CO')co.push(x.nm);if(chOf(x)==='ON')on.push(x.nm);if(x.cook==='frz')frz.push(x.nm);
+    if(isBlock(x))block.push(x.nm);if(chOf(x)==='S2'||chOf(x)==='FC')same.push(x.nm);if(chOf(x)==='DL')dl.push(x.nm);if(chOf(x)==='CO')co.push(x.nm);if(chOf(x)==='ON')on.push(x.nm);if(x.cook==='frz')frz.push(x.nm);
     if(x.id==='n02')warns.push(['r','육회: 코스트코엔 육회 전용 상품이 없고, 하루 전 구매한 생고기를 90명이 먹는 건 식중독 위험이 커요. 빼는 걸 권해요.']);
   });
   const food=cats.main+cats.cold+cats.hot+cats.sweet+cats.drink+cats.side;const total=food+(S.incSup?sup:0);
-  return {P,cats,sup,food,total,chs,por,dpor,beer,soju,fire,grid,warm,prep,rice,warns,block,same,co,on,frz,hongP}}
+  return {P,cats,sup,food,total,chs,por,dpor,beer,soju,fire,grid,warm,prep,rice,warns,block,same,dl,co,on,frz,hongP}}
 
 /* ---------- 요약 ---------- */
 function renderSum(){
@@ -544,7 +544,7 @@ function renderSum(){
   h+='<div style="--c:var(--supply)"><i></i><span>소모품·대여 '+(S.incSup?'(포함)':'(별도)')+'</span><b>'+won(r.sup)+'</b></div></div>';
   h+='<label class="note" style="display:flex;gap:5px;align-items:center;margin-top:6px;cursor:pointer"><input type="checkbox" id="incSup" '+(S.incSup?'checked':'')+'> 소모품·대여도 예산에 포함</label></div>';
   // 구매처
-  const chRows=[['S1','12/10(목) 청라점 장보기'],['S2','12/11(금) 오전 청라점 당일 구매'],['FC','12/11 푸드코트 피자 픽업'],['ON','온라인 주문 (12/10 도착)'],['CO','코스트코 온라인 (참고)'],['IN','구내식당 자체 준비']];
+  const chRows=[['S1','12/10(목) 청라점 장보기'],['S2','12/11(금) 오전 청라점 당일 구매'],['FC','12/11 푸드코트 피자 픽업'],['DL','12/11 배달 (18:30 도착 주문)'],['ON','온라인 주문 (12/10 도착)'],['CO','코스트코 온라인 (참고)'],['IN','구내식당 자체 준비']];
   h+='<div class="sec"><h3>구매처별</h3><div class="kv">';chRows.forEach(([k,n])=>{const v=(r.chs[k]||0)+(r.chs[k+'_sup']||0);if(v)h+='<span>'+n+'</span><b>'+won(v)+'</b>'});h+='</div></div>';
   // 양
   const pp=r.por/ppl,dp=r.dpor/ppl;
@@ -566,6 +566,7 @@ function renderSum(){
   if(r.block.length)W.push(['r','주방 불가(오븐·튀김기 없음): '+r.block.join(', ')]);
   r.warns.forEach(w=>W.push(w));
   if(r.same.length)W.push(['y','12/11 당일 구매 '+r.same.length+'개: '+r.same.join(', ')+' → 12/11 당일 구매(오후 3~4시 권장) 또는 배달로 대체 검토']);
+  if(r.dl.length)W.push(['y','12/11 배달 '+r.dl.length+'개: '+r.dl.join(', ')+' → 18:30 도착으로 미리 주문']);
   if(r.co.length)W.push(['y','코스트코 온라인 '+r.co.length+'개는 같은 상품 매장가가 대체로 더 싸요: '+r.co.join(', ')]);
   if(r.on.length)W.push(['y','온라인 주문 '+r.on.length+'개: 12/10까지 회사 도착하도록 주문 (주류는 온라인 판매 불가)']);
   if(r.frz.length)W.push(['y','냉동고 자리 필요: '+r.frz.join(', ')]);
@@ -606,7 +607,7 @@ function shopping(){
     const L=lines[id]||(lines[id]={x,q:0,uses:new Set()});L.q+=q;if(use)L.uses.add(use)};
   const H=HONG[S.hong];H.parts.forEach(([id,q])=>add(id,q,'홍소육'));
   r.P.forEach(({x,qty})=>add(x.id,qty,x.bundle?x.nm:''));
-  const groups=[['S1','12/10(목) 코스트코 청라점 · 10시 오픈','냉장·냉동은 보냉백/아이스박스 준비. 홍소육은 당일 조리'],['S2','12/11(금) 오전 코스트코 청라점 · 당일 구매','초밥·김밥·치킨 등 당일 제조 델리'],['FC','12/11(금) 코스트코 푸드코트','한 판 주문 → 장보기 끝나고 픽업 (현대카드·현금)'],
+  const groups=[['S1','12/10(목) 코스트코 청라점 · 10시 오픈','냉장·냉동은 보냉백/아이스박스 준비. 홍소육은 당일 조리'],['S2','12/11(금) 오전 코스트코 청라점 · 당일 구매','초밥·김밥·치킨 등 당일 제조 델리'],['FC','12/11(금) 코스트코 푸드코트','한 판 주문 → 장보기 끝나고 픽업 (현대카드·현금)'],['DL','12/11(금) 배달 주문 · 18:30 도착','배달앱·전화 주문. 대량 주문 가능 여부와 배달 지역을 미리 확인'],
     ['ON','온라인 주문','12/10 회사 도착 기준으로 주문'],['CO','코스트코 온라인 (참고 · 매장가가 보통 더 쌈)','배송비·도착일 별도 확인'],['IN','구내식당 자체 준비','']];
   const tpOrder=['정육','양념육','신선','냉장','델리','델리(당일)','냉동','반조리','베이커리','떡','상온','곡물','완제품(당일)','장비'];
   let h='<h2>🧾 구매 목록</h2><p class="note" style="margin-top:4px">인원 '+S.people+'명 · 홍소육: '+H.n+' · 조합 메뉴는 구성품으로 풀어서 합쳤어요. kg 단위 품목은 실제 팩 무게에 따라 ±.</p>';
@@ -745,12 +746,12 @@ function snap(){return JSON.parse(JSON.stringify({slots:S.slots,hong:S.hong,peop
 function statsFor(st){
   const ppl=st.people||90,cov=(st.cov||50)/100;const aq=x=>Math.max(1,Math.ceil(ppl*(['drink','alc','supply'].includes(x.cat)?1:cov)/x.srv));
   const H=HONG[st.hong||'v1'];const hongP=H.parts.reduce((a,[id,q])=>a+item(id).price*q,0)+H.extra;
-  const r={cats:{main:hongP,cold:0,hot:0,sweet:0,drink:0,side:0},sup:0,por:0,dpor:0,beer:0,soju:0,fire:0,grid:0,warm:0,same:0,block:0,menus:0,items:{},hongN:H.n,ppl,budget:st.budget||0};
+  const r={cats:{main:hongP,cold:0,hot:0,sweet:0,drink:0,side:0},sup:0,por:0,dpor:0,beer:0,soju:0,fire:0,grid:0,warm:0,same:0,dl:0,block:0,menus:0,items:{},hongN:H.n,ppl,budget:st.budget||0};
   Object.entries(migrateSlots(st.slots)).forEach(([k,v])=>{const x=v&&item(v.id);if(!x)return;const qty=v.auto?aq(x):v.qty;const cost=priceOf(x)*qty;const z=k.split('-')[0];
     if(x.cat==='supply')r.sup+=cost;else{r.cats[x.cat==='fruit'?'sweet':x.cat==='alc'?'drink':x.cat]+=cost;if(z!=='tray')r.menus++}
     if(['cold','hot'].includes(x.cat))r.por+=qty*x.srv;if(['sweet','fruit'].includes(x.cat))r.dpor+=qty*x.srv;
     const u=UNITS[x.id];if(u&&u[2]==='beer')r.beer+=qty*u[1];if(u&&u[2]==='soju')r.soju+=qty*u[1];
-    if(['cook','heat','steam'].includes(x.cook))r.fire+=Math.ceil(qty/2);if(x.cook==='grid')r.grid+=qty;if(WARM.includes(x.cook)&&z!=='tray')r.warm++;if(isBlock(x))r.block++;if(chOf(x)==='S2'||chOf(x)==='FC')r.same++;
+    if(['cook','heat','steam'].includes(x.cook))r.fire+=Math.ceil(qty/2);if(x.cook==='grid')r.grid+=qty;if(WARM.includes(x.cook)&&z!=='tray')r.warm++;if(isBlock(x))r.block++;if(chOf(x)==='S2'||chOf(x)==='FC')r.same++;if(chOf(x)==='DL')r.dl++;
     const key=z+'|'+x.id;r.items[key]=(r.items[key]||0)+qty});
   r.food=Object.values(r.cats).reduce((a,b)=>a+b,0);return r}
 function versions(){renderVersions()}
@@ -880,6 +881,7 @@ function openCmp(){
   h+=row('16시 전 그리들 · 새송이 제외 (권장 4 이하)',r=>r.grid,{fmt:v=>'<span class="'+(v<=4?'ok':'ng')+'">'+v+'판</span>'});
   h+=row('워머 장시간 보관 메뉴',r=>r.warm,{fmt:v=>v+'개'});
   h+=row('12/11 당일 구매 메뉴',r=>r.same,{fmt:v=>v+'개'});
+  h+=row('12/11 배달 메뉴',r=>r.dl,{fmt:v=>v+'개'});
   h+=row('주방 불가 메뉴',r=>r.block,{fmt:v=>v?'<span class="ng">'+v+'개</span>':'0'});
   h+='<tr class="sec"><th colspan="'+(cols.length+1)+'">메뉴 구성</th></tr>';
   h+='<tr'+(new Set(st.map(r=>r.hongN)).size>1?' class="diff"':'')+'><th>🍖 홍소육 (주방 → 대표님 플레이팅)</th>'+st.map(r=>'<td>'+r.hongN+'</td>').join('')+'</tr>';

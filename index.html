@@ -395,7 +395,7 @@ const man=n=>(Math.round(n/1000)/10).toLocaleString('ko-KR')+'만';
 const $=id=>document.getElementById(id);
 function el(tag,cls,parent,html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;if(parent)parent.appendChild(e);return e}
 function covFor(x){return ['drink','alc','supply'].includes(x.cat)?1:S.cov/100}
-function autoQty(x){return Math.max(1,Math.ceil(S.people*covFor(x)/x.srv))}
+function autoQty(x){return x.srv>0?Math.max(1,Math.ceil(S.people*covFor(x)/x.srv)):1}// srv 0/없음(세트 재료) → 1팩
 function isBlock(x){return x.cook==='oven'||x.cook==='fry'}
 function chOf(x){return x.bundle?'S1':x.ch}
 
@@ -421,11 +421,11 @@ function renderList(){
     if(hide&&isBlock(x)&&fCk!=='block')return false;
     return true});
   const order=Object.keys(CAT);
-  if(so==='pp')xs.sort((a,b)=>priceOf(a)/a.srv-priceOf(b)/b.srv);else if(so==='p')xs.sort((a,b)=>priceOf(a)-priceOf(b));
+  if(so==='pp'){const pp=x=>x.srv>0?priceOf(x)/x.srv:Infinity;xs.sort((a,b)=>(pp(a)>pp(b))-(pp(a)<pp(b)))}else if(so==='p')xs.sort((a,b)=>priceOf(a)-priceOf(b));
   else xs.sort((a,b)=>(b.bundle?1:0)-(a.bundle?1:0)||order.indexOf(a.cat)-order.indexOf(b.cat));
   $('cnt').textContent=xs.length+' / '+allItems().length+'개';
   xs.forEach(x=>{const p=priceOf(x);const c=el('div','pc'+(used.has(x.id)?' used':''),L);c.dataset.id=x.id;
-    c.innerHTML='<div class="e">'+x.emo+'</div><div><div class="nm">'+x.nm+'</div><div class="mt">'+(x.pack||'')+' · 1팩 '+x.srv+'인분 · 1인 '+won(p/x.srv)+'</div><div>'+badges(x,1)+'</div></div><div class="pr">'+won(p)+(x.pack&&x.pack.includes('kg 단위')?'<small>/kg</small>':'')+'</div>';
+    c.innerHTML='<div class="e">'+x.emo+'</div><div><div class="nm">'+x.nm+'</div><div class="mt">'+(x.pack||'')+' · '+(x.srv>0?'1팩 '+x.srv+'인분 · 1인 '+won(p/x.srv):'세트 재료')+'</div><div>'+badges(x,1)+'</div></div><div class="pr">'+won(p)+(x.pack&&x.pack.includes('kg 단위')?'<small>/kg</small>':'')+'</div>';
     c.addEventListener('pointerdown',e=>startDrag(e,{from:'pal',id:x.id}))});
 }
 
@@ -534,7 +534,7 @@ function calc(){
     if(WARM.includes(x.cook)&&!/^(tray|bev)-/.test(slot))warm++;
     if(x.cat==='supply'){sup+=cost;addCh(chOf(x)+'_sup',cost);}
     else{const k=x.cat==='fruit'?'sweet':x.cat==='alc'?'drink':x.cat;cats[k]+=cost;addCh(chOf(x),cost)}
-    if(['cold','hot'].includes(x.cat))por+=qty*x.srv;if(['sweet','fruit'].includes(x.cat))dpor+=qty*x.srv;
+    if(['cold','hot'].includes(x.cat))por+=qty*(x.srv||0);if(['sweet','fruit'].includes(x.cat))dpor+=qty*(x.srv||0);
     const u=UNITS[x.id];if(u&&u[2]==='beer')beer+=qty*u[1];if(u&&u[2]==='soju')soju+=qty*u[1];
     if(['cook','heat','steam'].includes(x.cook))fire+=Math.ceil(qty/2);if(x.cook==='grid')grid+=qty;if(x.cook==='prep')prep++;if(x.cook==='rice')rice=true;
     if(isBlock(x))block.push(x.nm);if(chOf(x)==='S2'||chOf(x)==='FC')same.push(x.nm);if(chOf(x)==='DL')dl.push(x.nm);if(chOf(x)==='CO')co.push(x.nm);if(chOf(x)==='ON')on.push(x.nm);if(x.cook==='frz')frz.push(x.nm);
@@ -602,7 +602,7 @@ function firstEmpty(z){const s=ALLSLOTS().find(sl=>sl.z===z&&!S.slots[sl.id]);re
 function showDetail(id){const x=item(id);const p=priceOf(x);
   let h='<h2>'+x.emo+' '+x.nm+'</h2><p class="note" style="margin-top:4px">'+badges(x)+'</p><table><tbody>';
   h+='<tr><th>가격</th><td class="r">'+won(p)+(x.base&&x.base!==p?' <small class="note">(정상가 '+won(x.base)+', 할인 ~'+x.dsc+')</small>':'')+'</td></tr>';
-  h+='<tr><th>규격</th><td>'+(x.pack||'')+'</td></tr><tr><th>인분</th><td>1팩 약 '+x.srv+'인분 (뷔페 맛보기 기준'+(x.est?', 추정':'')+') · 1인 '+won(p/x.srv)+'</td></tr>';
+  h+='<tr><th>규격</th><td>'+(x.pack||'')+'</td></tr><tr><th>인분</th><td>'+(x.srv>0?'1팩 약 '+x.srv+'인분 (뷔페 맛보기 기준'+(x.est?', 추정':'')+') · 1인 '+won(p/x.srv):'세트 재료')+'</td></tr>';
   if(x.full)h+='<tr><th>매장 상품명</th><td>'+x.full+(x.no?' · 상품번호 '+x.no:'')+'</td></tr>';
   if(x.bundle)h+='<tr><th>구성</th><td>'+x.parts.map(([pid,q])=>item(pid).nm+' ×'+q+' ('+won(item(pid).price*q)+')').join('<br>')+'</td></tr>';
   h+='<tr><th>조리</th><td>'+(CK[x.cook][1]||'없음')+'</td></tr><tr><th>메모</th><td>'+(x.note||'')+'</td></tr><tr><th>출처</th><td>'+(x.src||'직접 입력')+'</td></tr></tbody></table>';
@@ -759,12 +759,12 @@ addEventListener('keydown',e=>{if(e.key==='Escape')closeView()});
 /* ---------- 버전 저장 (최대 5) ---------- */
 function snap(){return JSON.parse(JSON.stringify({slots:S.slots,hong:S.hong,people:S.people,budget:S.budget,cov:S.cov}))}
 function statsFor(st){
-  const ppl=st.people||90,cov=(st.cov||50)/100;const aq=x=>Math.max(1,Math.ceil(ppl*(['drink','alc','supply'].includes(x.cat)?1:cov)/x.srv));
+  const ppl=st.people||90,cov=(st.cov||50)/100;const aq=x=>x.srv>0?Math.max(1,Math.ceil(ppl*(['drink','alc','supply'].includes(x.cat)?1:cov)/x.srv)):1;
   const H=HONG[st.hong||'v1'];const hongP=H.parts.reduce((a,[id,q])=>a+item(id).price*q,0)+H.extra;
   const r={cats:{main:hongP,cold:0,hot:0,sweet:0,drink:0,side:0},sup:0,por:0,dpor:0,beer:0,soju:0,fire:0,grid:0,warm:0,same:0,dl:0,block:0,menus:0,items:{},hongN:H.n,ppl,budget:st.budget||0};
   Object.entries(migrateSlots(st.slots)).forEach(([k,v])=>{const x=v&&item(v.id);if(!x)return;const qty=v.auto?aq(x):v.qty;const cost=priceOf(x)*qty;const z=k.split('-')[0];
     if(x.cat==='supply')r.sup+=cost;else{r.cats[x.cat==='fruit'?'sweet':x.cat==='alc'?'drink':x.cat]+=cost;if(z!=='tray'&&z!=='bev')r.menus++}
-    if(['cold','hot'].includes(x.cat))r.por+=qty*x.srv;if(['sweet','fruit'].includes(x.cat))r.dpor+=qty*x.srv;
+    if(['cold','hot'].includes(x.cat))r.por+=qty*(x.srv||0);if(['sweet','fruit'].includes(x.cat))r.dpor+=qty*(x.srv||0);
     const u=UNITS[x.id];if(u&&u[2]==='beer')r.beer+=qty*u[1];if(u&&u[2]==='soju')r.soju+=qty*u[1];
     if(['cook','heat','steam'].includes(x.cook))r.fire+=Math.ceil(qty/2);if(x.cook==='grid')r.grid+=qty;if(WARM.includes(x.cook)&&z!=='tray'&&z!=='bev')r.warm++;if(isBlock(x))r.block++;if(chOf(x)==='S2'||chOf(x)==='FC')r.same++;if(chOf(x)==='DL')r.dl++;
     const key=z+'|'+x.id;r.items[key]=(r.items[key]||0)+qty});

@@ -532,7 +532,7 @@ function calc(){
   const H=HONG[S.hong];H.parts.forEach(([id,q])=>{const y=item(id);addCh(y.ch,y.price*q);if(y.ch==='ON'&&!on.includes('홍소육(쿠팡 재료)'))on.push('홍소육(쿠팡 재료)')});if(H.extra)addCh('S1',H.extra);
   P.forEach(({slot,x,qty,cost})=>{
     if(WARM.includes(x.cook)&&!/^(tray|bev)-/.test(slot))warm++;
-    if(x.cat==='supply'){sup+=cost;addCh(chOf(x)+'_sup',cost);}
+    if(x.cat==='supply'){sup+=cost;Object.entries(splitCh(x,qty)).forEach(([c,v])=>addCh(c+'_sup',v))}
     else{const k=x.cat==='fruit'?'sweet':x.cat==='alc'?'drink':x.cat;cats[k]+=cost;Object.entries(splitCh(x,qty)).forEach(([c,v])=>addCh(c,v))}
     if(['cold','hot'].includes(x.cat))por+=qty*(x.srv||0);if(['sweet','fruit'].includes(x.cat))dpor+=qty*(x.srv||0);
     const u=UNITS[x.id];if(u&&u[2]==='beer')beer+=qty*u[1];if(u&&u[2]==='soju')soju+=qty*u[1];

@@ -396,6 +396,8 @@ function covFor(x){return ['drink','alc','supply'].includes(x.cat)?1:S.cov/100}
 function autoQty(x){return x.srv>0?Math.max(1,Math.ceil(S.people*covFor(x)/x.srv)):1}// srv 0/없음(세트 재료) → 1팩
 function isBlock(x){return x.cook==='oven'||x.cook==='fry'}
 function chOf(x){return x.bundle?'S1':x.ch}
+// 세트는 구성품의 실제 구매처별로 금액을 나눔 → {ch:금액}
+function splitCh(x,qty,o){o=o||{};if(x.bundle)x.parts.forEach(([id,q])=>splitCh(item(id),q*qty,o));else{const c=chOf(x);o[c]=(o[c]||0)+priceOf(x)*qty}return o}
 
 /* ---------- 팔레트 ---------- */
 let tab='',q='';
@@ -527,15 +529,15 @@ function calc(){
   const P=placed();const hongP=renderHong();
   const cats={main:hongP,cold:0,hot:0,sweet:0,drink:0,side:0};let sup=0;const chs={};let por=0,dpor=0,beer=0,soju=0;let fire=0,grid=0,prep=0,warm=0;const warns=[];const block=[],same=[],dl=[],co=[],on=[],frz=[];let rice=false;
   const addCh=(c,v)=>chs[c]=(chs[c]||0)+v;
-  addCh('S1',hongP);
+  const H=HONG[S.hong];H.parts.forEach(([id,q])=>{const y=item(id);addCh(y.ch,y.price*q);if(y.ch==='ON'&&!on.includes('홍소육(쿠팡 재료)'))on.push('홍소육(쿠팡 재료)')});if(H.extra)addCh('S1',H.extra);
   P.forEach(({slot,x,qty,cost})=>{
     if(WARM.includes(x.cook)&&!/^(tray|bev)-/.test(slot))warm++;
     if(x.cat==='supply'){sup+=cost;addCh(chOf(x)+'_sup',cost);}
-    else{const k=x.cat==='fruit'?'sweet':x.cat==='alc'?'drink':x.cat;cats[k]+=cost;addCh(chOf(x),cost)}
+    else{const k=x.cat==='fruit'?'sweet':x.cat==='alc'?'drink':x.cat;cats[k]+=cost;Object.entries(splitCh(x,qty)).forEach(([c,v])=>addCh(c,v))}
     if(['cold','hot'].includes(x.cat))por+=qty*(x.srv||0);if(['sweet','fruit'].includes(x.cat))dpor+=qty*(x.srv||0);
     const u=UNITS[x.id];if(u&&u[2]==='beer')beer+=qty*u[1];if(u&&u[2]==='soju')soju+=qty*u[1];
     if(['cook','heat','steam'].includes(x.cook))fire+=Math.ceil(qty/2);if(x.cook==='grid')grid+=qty;if(x.cook==='prep')prep++;if(x.cook==='rice')rice=true;
-    if(isBlock(x))block.push(x.nm);if(chOf(x)==='S2'||chOf(x)==='FC')same.push(x.nm);if(chOf(x)==='DL')dl.push(x.nm);if(chOf(x)==='CO')co.push(x.nm);if(chOf(x)==='ON')on.push(x.nm);if(x.cook==='frz')frz.push(x.nm);
+    if(isBlock(x))block.push(x.nm);if(chOf(x)==='S2'||chOf(x)==='FC')same.push(x.nm);if(chOf(x)==='DL')dl.push(x.nm);if(chOf(x)==='CO')co.push(x.nm);if(chOf(x)==='ON'||(x.bundle&&splitCh(x,1).ON))on.push(x.nm);if(x.cook==='frz')frz.push(x.nm);
     if(x.id==='n02')warns.push(['r','육회: 코스트코엔 육회 전용 상품이 없고, 하루 전 구매한 생고기를 90명이 먹는 건 식중독 위험이 커요. 빼는 걸 권해요.']);
   });
   const food=cats.main+cats.cold+cats.hot+cats.sweet+cats.drink+cats.side;const total=food+(S.incSup?sup:0);

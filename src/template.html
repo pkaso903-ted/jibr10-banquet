@@ -69,7 +69,7 @@ button{cursor:pointer}
 .pc.used{border-style:dashed;opacity:.62}
 .bdg{display:inline-block;font:700 9.5px/1.5 var(--ui);padding:0 5px;border-radius:5px;margin:2px 3px 0 0;border:1.3px solid currentColor;white-space:nowrap}
 .b-S1{color:#0d5611;background:#e4f0e3}.b-S2{color:#b4441a;background:#fde6da}.b-FC{color:#b4441a;background:#fde6da}.b-DL{color:#8a5a00;background:#ffe9b8}
-.b-ON{color:#1f5fb8;background:#e2edfb}.b-CO{color:#6b4bc4;background:#efe8fe}.b-IN{color:#5b5f57;background:#eceeea}
+.b-ON{color:#1f5fb8;background:#e2edfb}.b-CO{color:#6b4bc4;background:#efe8fe}.b-IN{color:#5b5f57;background:#eceeea}.b-EX{color:#6e6e73;background:#f0f0f2}
 .b-warn{color:#c02626;background:#fde4e4}.b-ck{color:#6b4e00;background:#fff3d6}.b-dc{color:#c02626;background:#fff}
 
 /* ===== plan ===== */
@@ -334,7 +334,7 @@ const INIT=/*INIT*/null/*END*/;
 const CAT={cold:{n:'콜드·델리',c:'var(--accent)'},hot:{n:'따뜻한 요리',c:'var(--hot)'},sweet:{n:'디저트·베이커리',c:'var(--sweet)'},fruit:{n:'과일',c:'#e39ab2'},
   drink:{n:'음료',c:'var(--drink)'},alc:{n:'주류',c:'var(--alc)'},side:{n:'재료·소스',c:'var(--side)'},supply:{n:'소모품·대여',c:'var(--supply)'}};
 const TABS=[['','전체'],['combo','조합 메뉴'],['cold','콜드·델리'],['hot','따뜻한 요리'],['sweet','디저트'],['fruit','과일'],['drink','음료'],['alc','주류'],['side','재료·소스'],['supply','소모품']];
-const CH={S1:'12/10 청라점',S2:'12/11 당일',FC:'12/11 푸드코트',DL:'12/11 배달',ON:'온라인 주문',CO:'코스트코 온라인',IN:'구내식당'};
+const CH={S1:'12/10 청라점',S2:'12/11 당일',FC:'12/11 푸드코트',DL:'12/11 배달',ON:'온라인 주문',CO:'코스트코 온라인',IN:'구내식당',EX:'별도 준비'};
 const CK={none:['',''],prep:['🔪','손질·담기'],heat:['♨️','데우기(화구)'],cook:['🔥','화구 조리'],steam:['♨️','찜기(화구)'],grid:['🍳','그리들'],rice:['🍚','밥솥'],oven:['⛔','오븐 필요(불가)'],fry:['⛔','튀김기·에어프라이어 필요(불가)'],frz:['🧊','냉동고 보관']};
 const UNITS={a01:['캔',24,'beer'],a02:['캔',24,'beer'],a03:['캔',20,'beer'],a04:['캔',24,'beer'],a05:['병',20,'soju'],a06:['병',20,'soju'],a07:['병',20,'soju'],b10:['캔',24,'nab']};
 const byId={};DB.forEach(x=>byId[x.id]=x);
@@ -556,7 +556,7 @@ function renderSum(){
   h+='<div style="--c:var(--supply)"><i></i><span>소모품·대여 '+(S.incSup?'(포함)':'(별도)')+'</span><b>'+won(r.sup)+'</b></div></div>';
   h+='<label class="note" style="display:flex;gap:5px;align-items:center;margin-top:6px;cursor:pointer"><input type="checkbox" id="incSup" '+(S.incSup?'checked':'')+'> 소모품·대여도 예산에 포함</label></div>';
   // 구매처
-  const chRows=[['S1','12/10(목) 청라점 장보기'],['S2','12/11(금) 오전 청라점 당일 구매'],['FC','12/11 푸드코트 피자 픽업'],['DL','12/11 배달 (18:30 도착 주문)'],['ON','온라인 주문 (12/10 도착)'],['CO','코스트코 온라인 (참고)'],['IN','구내식당 자체 준비']];
+  const chRows=[['S1','12/10(목) 청라점 장보기'],['S2','12/11(금) 오전 청라점 당일 구매'],['FC','12/11 푸드코트 피자 픽업'],['DL','12/11 배달 (18:30 도착 주문)'],['ON','온라인 주문 (12/10 도착)'],['CO','코스트코 온라인 (참고)'],['IN','구내식당 자체 준비'],['EX','별도 준비']];
   h+='<div class="sec"><h3>구매처별</h3><div class="kv">';chRows.forEach(([k,n])=>{const v=(r.chs[k]||0)+(r.chs[k+'_sup']||0);if(v)h+='<span>'+n+'</span><b>'+won(v)+'</b>'});h+='</div></div>';
   // 양
   const pp=r.por/ppl,dp=r.dpor/ppl;
